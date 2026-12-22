@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2학년 복습</title>
+<meta name="description" content="2학년 국어, 수학, 통합 교과를 함께 또는 혼자 복습하는 웹앱">
+<meta name="theme-color" content="#F6FAF7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/bingo.css">
+</head>
+<body>
+<main id="app"></main>
+<div id="modal" class="overlay" hidden></div>
+<div id="ask" class="overlay" hidden></div>
+<div id="announce" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<noscript>이 앱을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+<script src="js/core.js"></script>
+<script src="data/topics.js"></script>
+<script src="data/questions.js"></script>
+<script src="js/content.js"></script>
+<script src="js/pictures.js"></script>
+<script src="data/cards.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/home.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/map.js"></script>
+<script src="js/practice.js"></script>
+<script src="js/bingo.js"></script>
+<script>G2.start();</script>
+</body>
+</html>
