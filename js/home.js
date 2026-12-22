@@ -1,10 +1,17 @@
 /* 첫 화면 */
 "use strict";
 G2.cells=t=>`<span class="cells" aria-hidden="true">${[...t].map(c=>c===' '?'<i class="gap"></i>':`<i>${c}</i>`).join('')}</span>`;
+/* 태블릿으로 찍을 QR. text가 없으면 주소를 보여 줘요 */
+G2.showQr=(hash,title,text='')=>{
+  const url=location.href.split('#')[0]+'#/'+hash,web=/^https?:$/.test(location.protocol);
+  const box=G2.openModal(web
+    ?`<h2>${title}</h2>${G2.qrSvg(url)}<p class="url">${G2.esc(text||url)}</p><div class="row"><button class="btn mark" id="m-close">닫기</button></div>`
+    :`<h2>아직 QR을 만들 수 없어요</h2><p>지금은 이 컴퓨터에 있는 파일을 열었어요. 앱을 인터넷 주소로 올린 뒤 그 주소에서 열면 QR이 나와요.</p><div class="row"><button class="btn mark" id="m-close">닫기</button></div>`,'center');
+  G2.$('#m-close',box).onclick=G2.closeModal;
+};
 G2.screens['']={
   cls:'home',
   render(el){
-    const web=/^https?:$/.test(location.protocol);
     el.innerHTML=`
       <div class="hello">
         <div class="owl">${G2.pic.owl}</div>
@@ -25,12 +32,6 @@ G2.screens['']={
           <button class="btn" id="show-qr">학생 접속 QR 보기</button>
         </section>
       </div>`;
-    G2.$('#show-qr').onclick=()=>{
-      const url=location.href.split('#')[0]+'#/me';
-      const box=G2.openModal(web
-        ?`<h2>태블릿으로 찍어요</h2>${G2.qrSvg(url)}<p class="url">${G2.esc(url)}</p><div class="row"><button class="btn mark" id="m-close">닫기</button></div>`
-        :`<h2>아직 QR을 만들 수 없어요</h2><p>지금은 이 컴퓨터에 있는 파일을 열었어요. 앱을 인터넷 주소로 올린 뒤 그 주소에서 열면 QR이 나와요.</p><div class="row"><button class="btn mark" id="m-close">닫기</button></div>`,'center');
-      G2.$('#m-close',box).onclick=G2.closeModal;
-    };
+    G2.$('#show-qr').onclick=()=>G2.showQr('me','태블릿으로 찍어요');
   }
 };

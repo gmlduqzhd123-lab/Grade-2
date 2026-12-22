@@ -499,8 +499,10 @@ G2.screens.result={
     const missed=Object.entries(S.stats).filter(([id,s])=>s.no&&G2.question(id)).sort((a,b)=>b[1].no-a[1].no).map(([id,s])=>({q:G2.question(id),no:s.no}));
     el.innerHTML=G2.bar('게임 결과','bingo')+`
       <div class="podium">${order.map(k=>{const t=S.teams[k];return `<div class="pod r${rank(k)}" style="--c:${t.color}"><span class="ava">${t.emoji}</span><b>${esc(t.name)}</b><span class="pts">${sc[k]}점</span><span class="rk">${rank(k)}위</span><small>땅 ${tiles(k)}칸 · 빙고 ${bingos(k)}줄 · 보너스 ${t.bonus<0?'−':''}${Math.abs(t.bonus)}점</small></div>`}).join('')}</div>
-      <div class="row"><button class="btn mark" id="r-again">같은 설정으로 다시</button><button class="btn" data-go="game">빙고판 보기</button></div>
+      <div class="row"><button class="btn mark" id="r-again">같은 설정으로 다시</button>${missed.length?'<button class="btn" id="r-qr">틀린 문제 QR</button>':''}<button class="btn" data-go="game">빙고판 보기</button></div>
       <section class="review"><h2>${missed.length?`다시 볼 문제 ${missed.length}개`:'틀린 문제가 없어요. 모두 대단해요!'}</h2>${missed.length?`<p>정답 칸을 누르면 답과 해설이 나와요.</p><ul>${missed.map(({q,no})=>`<li><div><span class="q-tag">${G2.topicTag(G2.topic(q.topic))} <span>${G2.topic(q.topic).name}</span>${no>1?` <span>${no}번 틀림</span>`:''}</span><p>${esc(q.q)}</p></div><button class="reveal" data-q="${q.id}">정답 보기</button></li>`).join('')}</ul>`:''}</section>`;
+    const send=missed.slice(0,10).map(m=>m.q); // QR 하나에 10문제까지 들어가요. 많이 틀린 문제부터 담아요
+    if(send.length)$('#r-qr').onclick=()=>G2.showQr('again/'+send.map(G2.code).join(''),'태블릿으로 찍어요',`빙고에서 틀린 ${send.length}문제를 다시 풀어요`);
     $('#r-again').onclick=()=>{setup.opt={...S.opt};newGame()};
     $('.review').onclick=e=>{const b=e.target.closest('[data-q]');if(!b||b.classList.contains('on'))return;const q=G2.question(b.dataset.q);b.classList.add('on');b.innerHTML=`<b>${esc(q.a)}</b><small>${esc(q.note)}</small>`;sfx('flip')};
     G2.confetti(120);
@@ -514,7 +516,7 @@ function howto(){
     <li>칸 하나는 ${TILE}점, 가로·세로·대각선 한 줄을 채우면 빙고 ${BINGO}점이에요. 숨은 황금 칸 ${GOLD}개는 점수가 2배예요.</li>
     <li>모든 모둠이 똑같은 횟수만큼 도전하면 게임이 끝나요.</li></ol>
     <h3>카드</h3><div class="rw">${REWARDS.filter(r=>(!r.strong||setup.opt.strong)&&(r.kind==='good'||setup.opt.penalties)&&(r.id!=='comeback'||setup.opt.comeback)).map(r=>`<div class="${r.kind}"><span>${r.icon}</span><p><b>${r.name}</b>${r.desc}</p></div>`).join('')}</div>
-    <h3>선생님께</h3><p>점수판의 −10, +10으로 점수를 고치고, ‘되돌리기’로 한 단계씩 돌아갈 수 있어요. 문제를 잘못 열었을 때는 문제 창 위의 ‘선생님 취소’를 눌러요. 학생 손이 위쪽 칸에 닿지 않으면 ‘키 낮춤’을 켜요. 게임은 자동으로 저장돼요.</p>
+    <h3>선생님께</h3><p>점수판의 −10, +10으로 점수를 고치고, ‘되돌리기’로 한 단계씩 돌아갈 수 있어요. 문제를 잘못 열었을 때는 문제 창 위의 ‘선생님 취소’를 눌러요. 학생 손이 위쪽 칸에 닿지 않으면 ‘키 낮춤’을 켜요. 게임은 자동으로 저장돼요. 게임이 끝나면 ‘틀린 문제 QR’로 학생 태블릿에 문제를 보낼 수 있어요.</p>
     <div class="row"><button class="btn mark" id="m-close">닫기</button></div>`);
   $('#m-close',box).onclick=G2.closeModal;
 }

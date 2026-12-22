@@ -18,11 +18,11 @@ G2.SUBJ={
   int:{name:'통합',icon:'📗'}
 };
 
-/* ---------- 화면 이동 (주소의 # 뒤가 화면 이름) ---------- */
-G2.current=null;
+/* ---------- 화면 이동 (주소의 # 뒤가 화면 이름, 그 뒤 / 다음은 G2.arg) ---------- */
+G2.current=null;G2.arg='';
 G2.go=name=>{const h='#/'+name;if(location.hash===h||(!name&&!location.hash))G2.route();else location.hash=h};
 G2.route=()=>{
-  const name=location.hash.replace(/^#\/?/,'');
+  const [name,arg='']=location.hash.replace(/^#\/?/,'').split('/');G2.arg=arg;
   const screen=G2.screens[name]||G2.screens[''];
   if(G2.current&&G2.current.leave)G2.current.leave();
   G2.closeModal();G2.closeAsk();G2.closeAnnounce();

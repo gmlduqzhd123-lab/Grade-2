@@ -28,7 +28,7 @@
   function draw(){
     const items=scope(),opened=items.filter(t=>open.has(t.id)).length;
     $('#map-body').innerHTML=mode==='mind'?`<div class="mind">${mind()}</div>`
-      :`<div class="topics n${items.length} ${subj}">${items.map(t=>{const o=open.has(t.id);return `<button class="topic ${o?'open':''}" data-id="${t.id}" aria-pressed="${o}"><span class="e" aria-hidden="true">${t.icon}</span><span class="h">${t.hint}</span>${o?`<b>${t.name}</b><span class="l">${t.learn}</span>`:'<span class="q">?</span>'}</button>`}).join('')}</div>`;
+      :`<div class="topics n${items.length} ${subj}">${items.map(t=>{const o=open.has(t.id);const e=`<span class="e" aria-hidden="true">${t.icon}</span>`;return o?`<div class="topic open">${e}<b>${t.name}</b><span class="l">${t.learn}</span><button class="btn small" data-solve="${t.id}" aria-label="${t.name} 문제 풀기">문제 풀기</button></div>`:`<button class="topic" data-id="${t.id}">${e}<span class="h">${t.hint}</span><span class="q">?</span></button>`}).join('')}</div>`;
     fit();
     $('#map-count').textContent=`${open.size} / ${G2.topics.length}`;
     $('#m-open').disabled=opened===items.length;$('#m-close').disabled=!opened;
@@ -53,7 +53,13 @@
         </div>
         <div id="map-body"></div>`;
       $('#map-tools').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset;if(k==='mode')mode=v;else if(k==='sem')sem=v;else subj=v;draw()};
-      $('#map-body').onclick=e=>{const b=e.target.closest('[data-id]');if(b&&!open.has(b.dataset.id)){G2.sfx('good');change(()=>open.add(b.dataset.id))}};
+      $('#map-body').onclick=e=>{
+        const s=e.target.closest('[data-solve]');if(s){G2.sfx('click');G2.solveTopic(s.dataset.solve);return}
+        const b=e.target.closest('[data-id]');if(!b)return;
+        if(!open.has(b.dataset.id)){G2.sfx('good');change(()=>open.add(b.dataset.id));return}
+        const t=G2.topic(b.dataset.id),box=G2.openModal(`<div class="topic-pop ${t.subj}"><span class="e">${t.icon}</span><h2>${t.name}</h2><p>${t.learn}</p></div><div class="row"><button class="btn" id="m-close">닫기</button><button class="btn mark" id="m-solve">문제 풀기</button></div>`,'center');
+        $('#m-close',box).onclick=G2.closeModal;$('#m-solve',box).onclick=()=>G2.solveTopic(t.id);
+      };
       $('#m-open').onclick=()=>change(()=>scope().forEach(t=>open.add(t.id)));
       $('#m-close').onclick=()=>change(()=>scope().forEach(t=>open.delete(t.id)));
       addEventListener('resize',fit);draw();

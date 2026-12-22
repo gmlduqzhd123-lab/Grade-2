@@ -38,6 +38,9 @@
   G2.questions=parsed.list;
   const byId=new Map(G2.questions.map(q=>[q.id,q]));
   G2.question=id=>byId.get(id);
+  /* QR에 담는 짧은 문제 번호 4글자 */
+  G2.code=q=>q.id.padStart(4,'0').slice(-4);
+  G2.fromCodes=s=>[...new Set((s.match(/.{4}/g)||[]).map(c=>G2.questions.find(q=>G2.code(q)===c)).filter(Boolean))];
 
   /* 학기('0'은 전체)와 과목('all'은 전체)으로 고르기 */
   G2.inScope=(sem,subj)=>G2.questions.filter(q=>{const t=G2.topic(q.topic);return (sem==='0'||t.sem===sem)&&(subj==='all'||t.subj===subj)});
