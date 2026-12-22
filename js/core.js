@@ -34,7 +34,12 @@ G2.route=()=>{
   screen.render(app);
   window.scrollTo(0,0);
 };
+/* 전체 화면: 지원하지 않는 기기에서는 단추가 나오지 않아요 */
+const fullLabel=()=>document.fullscreenElement?'원래 화면':'전체 화면';
+G2.fullBtn=()=>document.fullscreenEnabled?`<button class="btn small" data-full>${fullLabel()}</button>`:'';
 G2.start=()=>{
+  document.addEventListener('click',e=>{if(!e.target.closest('[data-full]'))return;(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>G2.toast('이 기기에서는 전체 화면을 켤 수 없어요'))});
+  document.addEventListener('fullscreenchange',()=>G2.$$('[data-full]').forEach(b=>b.textContent=fullLabel()));
   addEventListener('hashchange',G2.route);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){G2.sfx('click');G2.go(b.dataset.go)}});
   document.addEventListener('keydown',e=>{

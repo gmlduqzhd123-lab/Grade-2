@@ -1,5 +1,6 @@
 /* 빙고 땅따먹기 */
 .bingo-setup{max-width:1600px}
+.start-row{position:sticky;bottom:12px;z-index:2;pointer-events:none}.start-row .btn{pointer-events:auto;box-shadow:0 0 0 6px var(--paper)}#g-time{margin-right:.6em}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#FFF4C9;border-radius:18px;padding:14px 22px;margin-bottom:18px;font-size:clamp(19px,1.5vw,27px)}
 .setup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,26px)}
 @media (max-width:1000px){.setup{grid-template-columns:1fr}}
@@ -14,7 +15,10 @@
 .opt select{font-family:var(--head);font-size:clamp(18px,1.4vw,26px);padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
 .opt input{width:36px;height:36px;flex:none;accent-color:var(--int)}
 
-.game .bar{margin-bottom:10px}.g-tools{display:flex;gap:8px;flex-wrap:wrap}
+.game .bar{margin-bottom:10px}.g-tools{display:flex;gap:8px;flex-wrap:wrap}.game .bar .btn{white-space:nowrap}
+@media (max-width:1300px){.game .bar{gap:8px}.game .bar .btn{padding-inline:9px;font-size:16px}.g-tools{gap:5px}.game .bar .count{font-size:16px}}
+/* 키 낮춤: 학생이 누르는 칸과 보기를 화면 아래로 내려요 */
+@media (min-width:901px){.low .arena{--bs:min(62dvh,54vw);align-items:stretch}.low .center{justify-content:space-between}.low .arena aside{justify-content:center}.low .overlay{align-items:end}}
 .arena{--bs:min(calc(100dvh - 210px),54vw);flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--bs) minmax(0,1fr);gap:clamp(12px,2vw,40px);align-items:center}
 .arena aside{display:flex;flex-direction:column;gap:clamp(14px,3vh,36px)}
 .center{display:flex;flex-direction:column;gap:12px}
@@ -51,12 +55,15 @@
 .box.quiz{width:min(1560px,100%);padding:0}
 .q-head{display:flex;justify-content:space-between;gap:16px;background:var(--c);color:#fff;font-family:var(--head);font-size:clamp(24px,2.2vw,44px);padding:.4em 1em}
 .q-body{padding:clamp(16px,2vw,38px) clamp(18px,2.6vw,52px)}
-.q-timer{position:relative;height:34px;background:var(--rule)}.q-timer i{display:block;height:100%;background:var(--mark)}.q-timer span{position:absolute;inset:0;text-align:center;font:400 22px/34px var(--head)}
+.q-where{display:flex;align-items:center;gap:.6em}.q-where button{font-size:max(16px,.5em);padding:.4em .8em;border:2px solid #fff;border-radius:10px;color:#fff;font-family:var(--head);line-height:1.1}
+.q-timer{display:flex;background:var(--rule);height:clamp(48px,5vh,60px)}.q-timer>div{position:relative;flex:1}.q-timer button{flex:none;min-width:8.2em;background:var(--ink);color:#fff;font:400 clamp(18px,1.4vw,26px)/1 var(--head)}.q-timer i{display:block;height:100%;background:var(--mark)}.q-timer span{position:absolute;inset:0;text-align:center;display:grid;place-items:center;font:400 clamp(22px,1.7vw,32px)/1 var(--head)}
 .quiz .q-tag{font-size:clamp(18px,1.4vw,28px)}
 .quiz .q-text{font-size:clamp(30px,min(3.7vw,6.6vh),74px);line-height:1.32}
 .quiz .q-opts{gap:clamp(10px,1.2vw,22px)}
 .quiz .q-opt{font-size:clamp(24px,min(2.4vw,4.4vh),48px);min-height:clamp(76px,11vh,126px);padding:12px 24px;gap:20px}
 .quiz .note{font-size:clamp(20px,1.7vw,34px)}.quiz .note p{font-size:inherit}
+.quiz .q-opt.pick{background:#FFF4C9;box-shadow:0 0 0 5px var(--ink)}.quiz .q-opt.pick i{background:var(--ink);color:#fff}
+.offer{flex-wrap:wrap}.ch{display:flex;gap:10px;flex-wrap:wrap}.ch .btn{padding-inline:18px}.ch [data-ch]{border-color:var(--c)}
 .c-title{text-align:center}.c-foot{min-height:80px}
 .rcards{display:flex;justify-content:center;gap:clamp(12px,2.6vw,50px);margin-top:20px;perspective:1600px}
 .rcard{width:clamp(150px,min(20vw,36vh),350px);aspect-ratio:3/4;transition:opacity .3s,transform .3s}
@@ -83,3 +90,4 @@
 .reveal{min-height:80px;border-radius:14px;background:var(--mark);font-family:var(--head);font-size:clamp(20px,1.5vw,28px);padding:10px 18px}
 .reveal.on{background:var(--ok-l)}.reveal b{display:block;font-size:1.15em}.reveal small{font:400 clamp(17px,1.2vw,22px)/1.4 var(--body)}
 @media (max-width:760px){.review li{grid-template-columns:1fr}}
+@media (min-width:901px) and (max-height:700px){.q-body{padding-block:12px}.quiz .q-text{margin:.3em 0 .5em}.quiz .note{margin-top:12px;padding-block:10px}.q-head{padding-block:.25em}}

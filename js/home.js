@@ -12,7 +12,7 @@ G2.screens['']={
       </div>
       <div class="ways">
         <section class="way together">
-          <h2>다 함께 <small>전자칠판</small></h2>
+          <div class="way-head"><h2>다 함께 <small>전자칠판</small></h2>${G2.fullBtn()}</div>
           <div class="acts">
             <button class="act" data-go="cards"><span class="act-pic">🖼️</span><b>그림 퀴즈</b><span>그림을 보고 배운 것을 떠올려요</span></button>
             <button class="act" data-go="map"><span class="act-pic">🗺️</span><b>배움 지도</b><span>36가지 배움을 하나씩 열어요</span></button>
