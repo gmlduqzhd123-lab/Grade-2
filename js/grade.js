@@ -11,6 +11,8 @@
   /* 1학년이 생기기 전부터 쓰던 기기는 2학년으로 이어 가요 */
   if(!G2.grade&&['me','run','days','map','bingo_game','bingo_setup'].some(k=>G2.load(k,null)!==null))G2.setGrade('2');
 
+  /* 오늘의 문제 수. 1학년은 짧게 풀어요 */
+  G2.daily=()=>G2.grade==='1'?5:10;
   const mine=x=>!G2.grade||G2.grade==='all'||x.grade===G2.grade;
   G2.myTopics=()=>G2.topics.filter(mine);
   G2.myQuestions=()=>G2.questions.filter(mine);

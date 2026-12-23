@@ -271,12 +271,14 @@ function ask(q,i){S.ask={q:q.id,i,opts:G2.shuffle([...q.opts]),out:[],who:S.turn
 function openAsk(){
   const A=S.ask,q=G2.question(A.q),bonus=A.i<0,topic=G2.topic(q.topic),total=S.opt.timer*1000;
   let picked=null,left=total,running=false,seen=0,last=0;lock=true;
+  /* 게임 도중에 앱이 새로 바뀌어 보기 글이 달라졌으면 보기를 다시 섞어요 */
+  if(A.opts.length!==q.opts.length||!q.opts.every(o=>A.opts.includes(o))){A.opts=G2.shuffle([...q.opts]);A.out=[];save()}
   const box=G2.openModal(`
     <div class="q-head"><span id="q-who"></span><span class="q-where">${bonus?`보너스 문제 +${TILE}점`:`${A.i+1}번 칸<button id="q-cancel">선생님 취소</button>`}</span></div>
     ${total?'<div class="q-timer"><div><i></i><span></span></div><button id="q-time"></button></div>':''}
     <div class="q-body"><div class="q-tag">${G2.topicTag(topic)} <span>${topic.name}</span></div>
-    <h2 class="q-text">${G2.text(q.q)}</h2>
-    <div class="q-opts">${A.opts.map((o,k)=>`<button class="q-opt" data-k="${k}"><i>${k+1}</i><span>${G2.text(o)}</span></button>`).join('')}</div>
+    ${G2.askHtml(q)}
+    <div class="${G2.optsClass(q)}">${A.opts.map((o,k)=>`<button class="q-opt" data-k="${k}"><i>${k+1}</i>${G2.optHtml(q,o)}</button>`).join('')}</div>
     <div id="q-after" aria-live="polite"></div></div>`,'quiz');
   const after=$('#q-after',box),opts=$$('.q-opt',box);
   const showTimer=()=>{
@@ -326,7 +328,7 @@ function openAsk(){
     S.phase=`answer:${A.i}:${ok?1:0}`;S.ask=null;save();
     const cancel=$('#q-cancel',box);if(cancel)cancel.hidden=true;if(total)$('#q-time',box).hidden=true;
     opts.forEach((x,k)=>{x.disabled=true;x.classList.remove('pick');x.classList.toggle('right',A.opts[k]===q.a);x.classList.toggle('wrong',A.out.includes(k))});
-    after.innerHTML=`<div class="note ${ok||helper?'ok':'no'}"><p><b>${ok?'정답이에요!':helper?`${esc(helper.name)} 도전 성공! +${CHANCE}점`:G2.text(`정답은 ‘${q.a}’`)}</b>${G2.text(q.note)}</p><button class="btn mark" id="q-next">${ok&&!bonus&&S.opt.rewards?'보상 카드 고르기':'계속하기'}</button></div>`;
+    after.innerHTML=`<div class="note ${ok||helper?'ok':'no'}"><p><b>${ok?'정답이에요!':helper?`${esc(helper.name)} 도전 성공! +${CHANCE}점`:q.only?`정답은 ${A.opts.indexOf(q.a)+1}번이에요`:G2.text(`정답은 ‘${q.a}’`)}</b>${G2.text(q.note)}</p><button class="btn mark" id="q-next">${ok&&!bonus&&S.opt.rewards?'보상 카드 고르기':'계속하기'}</button></div>`;
     after.scrollIntoView({block:'nearest'});
     const next=$('#q-next',after);G2.focus(next);next.onclick=()=>{next.onclick=null;G2.closeModal();answered(A.i,ok)};
   }
@@ -516,7 +518,7 @@ G2.screens.result={
     const send=missed.slice(0,10).map(m=>m.q); // QR 하나에 10문제까지 들어가요. 많이 틀린 문제부터 담아요
     if(send.length)$('#r-qr').onclick=()=>G2.showQr('again/'+send.map(G2.code).join(''),'태블릿으로 찍어요',`빙고에서 틀린 ${send.length}문제를 다시 풀어요`);
     $('#r-again').onclick=()=>{setup.opt={...S.opt};newGame()};
-    $('.review').onclick=e=>{const b=e.target.closest('[data-q]');if(!b||b.classList.contains('on'))return;const q=G2.question(b.dataset.q);b.classList.add('on');b.innerHTML=`<b>${G2.text(q.a)}</b><small>${G2.text(q.note)}</small>`;sfx('flip')};
+    $('.review').onclick=e=>{const b=e.target.closest('[data-q]');if(!b||b.classList.contains('on'))return;const q=G2.question(b.dataset.q);b.classList.add('on');b.innerHTML=`<b>${G2.answerPic(q)}${G2.text(q.a)}</b><small>${G2.text(q.note)}</small>`;sfx('flip')};
     G2.confetti(120);
   }
 };

@@ -124,6 +124,37 @@ const TESTS={
     is('틀린 문제만 다시 풀기',await P.run("$('#r-wrong').click();await till('.steps');const one=$$('.steps i').length===1;await solve(true);await go('me','#me-wrong');return one&&$('#me-wrong').disabled"));
     is('점수 계산: 맞은 횟수와 틀린 횟수',await P.run("const r=Object.values(get('me'));return r.length===10&&r.reduce((s,x)=>s+x.ok,0)===10&&r.reduce((s,x)=>s+x.no,0)===1&&r.every(x=>x.last===1)"));
   },
+  async '1학년 화면'(P,is){
+    /* 목소리 대신 읽은 글을 heard에 적어 두고, show('문제 앞부분')로 그 문제를 열어요 */
+    const TOOLS=`window.heard=[];Object.defineProperty(window,'SpeechSynthesisUtterance',{value:function(t){this.text=t},configurable:true});speechSynthesis.speak=u=>{heard.push(u.text);window.last=u};speechSynthesis.cancel=()=>{};G2.canSay=()=>true;
+      window.show=async s=>{const q=G2.questions.find(q=>q.grade==='1'&&q.q.startsWith(s));G2.drop('run');await go('','.ways');await go('again/'+G2.code(q),'.q-opt');await till(()=>$('.q-text').textContent===q.q);return q};`;
+    const again=async()=>{await P.reload();await P.run(TOOLS)};
+    await P.open('#/me/1');await P.run(TOOLS);
+    is('1학년은 오늘의 5문제',await P.run("await till('#me-today');const a=$('#me-today').textContent.includes('오늘의 5문제');$('#me-today').click();await till('.steps');return a&&$$('.steps i').length===5&&document.title.includes('오늘의 5문제')"));
+    is('5문제를 마치면 도장을 받는다',await P.run("while(!$('.result'))await solve(true);return $('.result h2').textContent.includes('5문제 중 5문제')&&get('days').length===1"));
+    await P.run("const me=get('me');G2.questions.filter(q=>q.grade==='1').slice(0,30).forEach(q=>me[q.id]={ok:0,no:1,last:0});put('me',me)");await again();
+    is('틀린 문제가 많아도 오늘의 문제에는 2개까지만',await P.run("await go('me','#me-today');$('#me-today').click();await till('.steps');const ids=get('run').ids,me=get('me');return ids.length===5&&new Set(ids).size===5&&ids.filter(id=>me[id]&&!me[id].last).length===2"));
+    is('2학년과 1·2학년은 그대로 10문제',await P.run("const n=[];for(const g of ['2','all']){G2.drop('run');G2.setGrade(g);await go('','.ways');n.push($('#n-daily').textContent);await go('me','#me-today');$('#me-today').click();await till('.steps');n.push($$('.steps i').length)}G2.drop('run');G2.setGrade('1');await go('','.ways');return n.join()==='10,10,10,10'&&$('#n-daily').textContent==='5'"));
+    await P.run("put('run',{title:'오늘의 10문제',kind:'today',i:3,ids:G2.questions.filter(q=>q.grade==='1').slice(40,50).map(q=>q.id),missed:[]})");await again();
+    is('10문제로 풀던 1학년 기록도 이어서 푼다',await P.run("await go('me','#me-go');$('#me-go').click();await till('.steps');return $$('.steps i').length===10&&document.title.includes('오늘의 10문제')"));
+    is('듣기를 누르면 문제와 보기를 차례로 읽고 읽는 곳을 표시한다',await P.run("await show('축구공과');$('#q-say').click();const a=$('.q-text').classList.contains('saying');last.onend();const b=$$('.q-opt')[0].classList.contains('saying')&&!$('.q-text').classList.contains('saying');last.onend();last.onend();last.onend();return a&&b&&heard.length===4&&heard[1].startsWith('1번. ')&&!$('.saying')&&$('#q-say').textContent.includes('듣기')"));
+    is('보기 듣기는 그 보기만 읽고 답으로 치지 않는다',await P.run("heard.length=0;$('[data-ear=\"1\"]').click();return heard.join()===$$('.q-opt span')[1].textContent&&!$('#q-next')&&$$('.q-opt')[1].classList.contains('saying')"));
+    is('답을 고르면 읽기가 멈추고 풀이도 들을 수 있다',await P.run("opt(true).click();await till('#q-next');const quiet=!$('.saying');heard.length=0;$('#q-why').click();return quiet&&heard.length===1&&heard[0].includes('공 모양')"));
+    is('소리와 맞춤법 문제에는 보기 듣기가 없다',await P.run("await show('‘꽃’을 소리');heard.length=0;$('#q-say').click();return !$('[data-ear]')&&heard.length===1&&!heard[0].includes('꼳')&&!heard[0].includes('꽃')"));
+    is('그림에서 고르는 문제는 보기가 그림이고 이름은 글로도 있다',await P.run("await show('2시 30분을');const n=$$('.pics svg').length,names=$$('.q-opt').every(b=>b.textContent.includes('짧은바늘'));opt(false).click();await till('#q-next');const k=$$('.q-opt').findIndex(b=>b.classList.contains('right'));return n===3&&names&&!$('[data-ear]')&&$('.note b').textContent.includes((k+1)+'번')"));
+    is('전자칠판과 2학년 문제는 전처럼 읽어 주기 단추 하나',await P.run("const plain=()=>!$('.easy')&&!$('.ear')&&!!$('#q-say');G2.drop('run');await go('','.ways');G2.solveTopic('g1-1-math-1');await till('.q-opt');const one=plain();G2.drop('run');await go('','.ways');await go('again/'+G2.code(G2.questions.find(q=>q.grade==='2')),'.q-opt');return one&&plain()"));
+    is('목소리가 없는 기기에는 듣기 단추가 없다',await P.run("G2.canSay=()=>false;await show('축구공과');return !$('.ear')&&!$('#q-say')&&$$('.q-opt').length===3"));
+    await P.run("G2.drop('run');await go('bingo','#b-start');$('#b-start').click();await till('.tile');const g=G();g.tiles[3].q=G2.questions.find(q=>q.q.startsWith('24를')).id;await go('','.ways');put('bingo_game',g)");await again();
+    is('빙고에서도 그림에서 고른다',await P.run("await go('bingo','#b-resume');$('#b-resume').click();await tile(3);const n=$$('.quiz .pics svg').length;await say(true);await till('#q-next');return n===3&&$('.note').classList.contains('ok')"));
+    is('잘못 쓴 그림을 찾아낸다',await P.run("return ['시계 13:00','시계 3:15','묶음 3','🍓*0','색 검','연필 0 3','사과','저울 🍉'].every(s=>!G2.picSpec(s))&&['🦋','🍓*6 🍊*4','시계 2:30','묶음 3 6','모으기 2 3','색 빨파파','저울 🍉 🍓','연필 7 4','태극기'].every(s=>G2.picSpec(s)&&G2.picture(s))"));
+    is('시계 그림의 바늘 설명이 맞다',await P.run("return G2.picSpec('시계 12:30').name==='짧은바늘 12와 1 사이, 긴바늘 6'&&G2.picSpec('시계 9:00').name==='짧은바늘 9, 긴바늘 12'"));
+    const over=[];
+    for(const [w,h] of [[320,640],[390,844],[768,1024],[1024,768]]){
+      await P.size(w,h);
+      over.push(...await P.run("G2.canSay=()=>true;const bad=[],vw=innerWidth;for(const s of ['24를','곰, 토끼','딸기가 6개','비 오는 날의','빨강, 파랑','양팔저울','2시 30분','나비가 7마리']){await show(s);if(document.documentElement.scrollWidth>document.documentElement.clientWidth)bad.push(vw+' '+s);for(const e of $$('g2-pic,.ear')){const r=e.getBoundingClientRect(),p=(e.closest('.q-opt')||e.parentNode).getBoundingClientRect();if(r.right>p.right+1||r.left<p.left-1||r.bottom>p.bottom+1)bad.push(vw+' 그림 '+s)}}return bad"));
+    }
+    is('그림과 듣기 단추가 칸을 넘지 않는다 '+[...new Set(over)],!over.length);
+  },
   async '힌트와 여러 번 누르기'(P,is){
     await P.open();
     is('힌트는 틀린 보기만 지우고 둘을 남긴다',await P.run("const q=G2.questions.find(q=>q.opts.length===4);await go('again/'+G2.code(q),'#q-hint');$('#q-hint').click();$('#q-hint').click();$('#q-hint').click();return $$('.q-opt.out').length===2&&!$$('.q-opt.out').some(b=>b.textContent.includes(q.a))&&$('#q-hint').disabled&&!get('me')"));

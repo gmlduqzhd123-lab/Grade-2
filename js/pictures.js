@@ -39,6 +39,41 @@
   const gwae=(x,y,turn,lines)=>`<g transform="translate(${x} ${y}) rotate(${turn})">${lines.map((on,i)=>on?`<rect x="-6" y="${i*3-4}" width="12" height="2"/>`:`<rect x="-6" y="${i*3-4}" width="5.5" height="2"/><rect x=".5" y="${i*3-4}" width="5.5" height="2"/>`).join('')}</g>`;
   const tilt=Math.atan(2/3)*180/Math.PI,far=22*Math.cos(Math.atan(2/3)),high=22*Math.sin(Math.atan(2/3));
 
+  /* 10개씩 묶음 a개와 낱개 b개 */
+  const tensAt=([a,b],label)=>{
+    const col=(x)=>`<rect x="${x}" y="10" width="54" height="180" rx="10" fill="#FFF3D1" stroke="#E0A92E" stroke-width="4"/>${Array.from({length:10},(_,i)=>dot(x+16+(i%2)*22,32+(i/2|0)*34,8.5,'#F2A33A')).join('')}`;
+    /* 보기끼리 견줄 수 있게 묶음 4개까지는 크기가 모두 같아요 */
+    const w=a*64,ones=Math.min(b,3)*34,full=Math.max(w+(b?14+ones:0),60),wide=Math.max(full,374);
+    return svg(wide,200,`<g transform="translate(${(wide-full)/2} 0)">`+Array.from({length:a},(_,i)=>col(2+i*64)).join('')+Array.from({length:b},(_,i)=>dot(w+28+(i%3)*34,36+(i/3|0)*50,13,'#F2A33A')).join('')+'</g>',label);
+  };
+  /* 두 묶음을 모으는 그림 */
+  const gatherAt=([a,b],label)=>{
+    const box=(x,n,c,bg)=>`<rect x="${x}" y="4" width="150" height="150" rx="18" fill="${bg}" stroke="${c}" stroke-width="5"/>${Array.from({length:n},(_,i)=>dot(x+33+(i%3)*42,37+(i/3|0)*42,15,c)).join('')}`;
+    return svg(334,158,box(4,a,RED,'#FBE3E0')+box(180,b,BLUE,'#DCE9F8'),label);
+  };
+  const PAINT={빨:RED,파:BLUE,노:'#FFD84D',초:GREEN};
+  const colorsAt=(v,label)=>svg(v.length*60+62,60,v.map((c,i)=>dot(30+i*60,30,24,PAINT[c])).join('')+`<circle cx="${v.length*60+30}" cy="30" r="24" fill="#fff" stroke="#93A3AF" stroke-width="4" stroke-dasharray="8 6"/>${text(v.length*60+30,40,30,'?')}`,label);
+  const pencil=(y,n,c)=>`<rect x="14" y="${y}" width="${n*36}" height="34" fill="${c}"/><rect x="4" y="${y}" width="16" height="34" rx="5" fill="#F49AB5"/><path d="M${14+n*36} ${y}l34 17l-34 17z" fill="#F6E3C5"/><path d="M${37+n*36} ${y+11}l11 6l-11 6z" fill="${INK}"/>`;
+  const pencilsAt=([a,b],label)=>svg(Math.max(a,b)*36+56,124,`<path d="M4 2V122" stroke="#93A3AF" stroke-width="3" stroke-dasharray="7 6"/>${pencil(14,a,'#F2A33A')}${pencil(76,b,'#7FB2E5')}`,label);
+  const scaleAt=([l,r],label)=>{
+    const pan=(x,y,e)=>`<path d="M${x} ${y}l-38 54M${x} ${y}l38 54" stroke="#6D7A86" stroke-width="4"/><path d="M${x-50} ${y+54}h100q-8 24-50 24t-50-24z" fill="#C9D3DB" stroke="#6D7A86" stroke-width="4"/><text x="${x}" y="${y+50}" font-size="42" text-anchor="middle">${e}</text>`;
+    return svg(320,220,`<path d="M160 44V196M110 200H210" stroke="#6B5744" stroke-width="12" stroke-linecap="round"/><path d="M60 82L260 26" stroke="#6B5744" stroke-width="10" stroke-linecap="round"/><circle cx="160" cy="54" r="10" fill="${INK}"/>${pan(60,82,l)}${pan(260,26,r)}`,label);
+  };
+  /* 문제에 넣는 그림. spec은 js/content.js의 G2.picSpec이 읽어요. 단추 안에도 들어가서 span과 헷갈리지 않는 이름을 써요 */
+  const DRAW={clock:([h,m],label)=>clockAt(h,m,label),tens:tensAt,gather:gatherAt,colors:colorsAt,pencils:pencilsAt,scale:scaleAt,flag:(_,label)=>G2.pic.flag.replace(/aria-label="[^"]*"/,`aria-label="${label}"`)};
+  G2.picture=spec=>{
+    const p=G2.picSpec(spec);if(!p)return '';
+    if(p.kind==='emoji')return `<g2-pic class="p-emo${p.v.join('').match(/\p{Extended_Pictographic}/gu).length>3?' many':''}" aria-hidden="true">${p.v.join('')}</g2-pic>`;
+    if(p.kind==='count')return `<g2-pic class="p-cnt" role="img" aria-label="${p.name}">${p.v.map(([e,n])=>`<b>${Array.from({length:Math.ceil(n/5)},(_,i)=>e.repeat(Math.min(5,n-i*5))).join('<br>')}</b>`).join('')}</g2-pic>`;
+    return `<g2-pic class="p-art ${p.kind}">${DRAW[p.kind](p.v,p.name)}</g2-pic>`;
+  };
+  /* 문제 글과 보기: 혼자 풀기, 배움 지도, 빙고가 함께 써요 */
+  G2.askHtml=(q,lead='')=>`<div class="q-ask">${lead}<h2 class="q-text">${G2.text(q.q)}</h2>${q.pic?G2.picture(q.pic):''}</div>`;
+  G2.optHtml=(q,o)=>`${q.pics[o]?G2.picture(q.pics[o]):''}<span${q.only?' class="sr"':''}>${G2.text(o)}</span>`;
+  /* 그림만 있는 보기는 옆으로 셋. 개수를 세는 그림은 휴대전화에서 한 줄에 하나씩 */
+  G2.optsClass=q=>!q.only?'q-opts':G2.picSpec(q.pics[q.a]).kind==='clock'?'q-opts pics':'q-opts pics rows';
+  G2.answerPic=q=>q.pics[q.a]?G2.picture(q.pics[q.a]):'';
+
   G2.pic={
     /* 1학년 */
     clock330:clockAt(3,30,'짧은바늘이 3과 4 사이, 긴바늘이 6을 가리키는 시계'),

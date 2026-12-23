@@ -1,5 +1,5 @@
 /* 학생 기기: 혼자 복습하기. 기록은 이 기기의 브라우저에만 저장돼요.
-   run.kind : 'today'(오늘의 10문제, 마치면 도장) · 'free'(그 밖의 문제) · 'class'(배움 지도에서 다 함께, 기록하지 않아요) */
+   run.kind : 'today'(오늘의 5문제나 10문제, 마치면 도장) · 'free'(그 밖의 문제) · 'class'(배움 지도에서 다 함께, 기록하지 않아요) */
 "use strict";
 (()=>{
   const $=G2.$,esc=G2.esc;
@@ -23,7 +23,7 @@
   const topicSet=id=>[G2.topic(id).name,G2.shuffle(G2.questions.filter(q=>q.topic===id))];
   G2.solveTopic=id=>start(...topicSet(id),'class',id);
 
-  /* 날짜 도장: 오늘의 10문제를 마친 날 */
+  /* 날짜 도장: 오늘의 문제를 마친 날 */
   const day=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const days=()=>cleanDays(G2.load('days',[]));
   const week=()=>{
@@ -34,8 +34,8 @@
   };
 
   function today(){
-    const wrong=G2.shuffle(wrongList()).slice(0,3),fresh=G2.spread(G2.myQuestions().filter(q=>!rec[q.id]),10-wrong.length);
-    const rest=G2.spread(G2.myQuestions().filter(q=>rec[q.id]&&!wrong.includes(q)),10-wrong.length-fresh.length);
+    const n=G2.daily(),wrong=G2.shuffle(wrongList()).slice(0,Math.ceil(n*.3)),fresh=G2.spread(G2.myQuestions().filter(q=>!rec[q.id]),n-wrong.length);
+    const rest=G2.spread(G2.myQuestions().filter(q=>rec[q.id]&&!wrong.includes(q)),n-wrong.length-fresh.length);
     return G2.shuffle([...wrong,...fresh,...rest]);
   }
   function drawTopics(){
@@ -87,16 +87,16 @@
       el.innerHTML=G2.bar(G2.withGrade('혼자 복습하기'),'',any?'<button class="btn small" id="me-next">다음 친구에게</button>':'')+`${any?'':'<ol class="first"><li>노란 단추를 눌러요</li><li>알맞은 답을 골라요</li><li>다 풀면 도장을 받아요</li></ol>'}${left?`
         <div class="resume"><span>풀던 문제가 있어요. <b>${esc(left.title)}</b> ${left.i<left.qs.length?`${left.qs.length}문제 중 ${left.i+1}번째`:'다 풀었어요'}</span><button class="btn mark" id="me-go">${left.i<left.qs.length?'이어서 풀기':'결과 보기'}</button></div>`:''}
         <div class="me-top">
-          <button class="big-act go" id="me-today"><span class="act-pic">✏️</span><span><b>오늘의 10문제</b><small>${stamped?'오늘 도장을 받았어요. 또 풀어도 돼요':'다 풀면 오늘 도장을 받아요'}</small></span></button>
+          <button class="big-act go" id="me-today"><span class="act-pic">✏️</span><span><b>오늘의 ${G2.daily()}문제</b><small>${stamped?'오늘 도장을 받았어요. 또 풀어도 돼요':'다 풀면 오늘 도장을 받아요'}</small></span></button>
           <button class="big-act" id="me-wrong" ${wrong?'':'disabled'}><span class="act-pic">🔁</span><span><b>틀린 문제 다시 풀기</b><small>${wrong?`${wrong}문제가 기다려요`:'지금은 틀린 문제가 없어요'}</small></span></button>
         </div>
         ${week()}
         <div class="me-head"><h2>주제 골라 풀기</h2><div class="filter" id="me-filter">${G2.viewSeg()}${G2.semSeg}${G2.subjSeg()}</div></div>
         <div class="units" id="me-topics"></div>
         <footer class="me-foot"><span>${G2.gradeName()||'전체'} ${mine.length}문제 중 <b>${done}문제</b>를 맞혔어요</span><button class="btn small" id="me-manage">기록 관리</button></footer>`;
-      $('#me-today').onclick=()=>start('오늘의 10문제',today(),'today');
+      $('#me-today').onclick=()=>start(`오늘의 ${G2.daily()}문제`,today(),'today');
       if(left)$('#me-go').onclick=()=>{run=left;G2.go('quiz')};
-      $('#me-wrong').onclick=()=>start('틀린 문제 다시 풀기',G2.shuffle(wrongList()).slice(0,10));
+      $('#me-wrong').onclick=()=>start('틀린 문제 다시 풀기',G2.shuffle(wrongList()).slice(0,G2.daily()));
       $('#me-filter').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset;if(k==='view')G2.setView(v);else if(k==='sem')sem=v;else subj=v;drawTopics()};
       $('#me-topics').onclick=e=>{const b=e.target.closest('[data-topic]');if(b)start(...topicSet(b.dataset.topic))};
       $('#me-manage').onclick=manage;
@@ -107,11 +107,14 @@
 
   function question(){
     const q=run.qs[run.i],t=G2.topic(q.topic),opts=G2.shuffle([...q.opts]),since=Date.now();
+    /* 1학년이 혼자 풀 때는 크게 보여 주고, 문제와 보기를 하나씩 들을 수 있어요 */
+    const easy=q.grade==='1'&&run.kind!=='class',ears=G2.canSay(),each=easy&&ears&&G2.canSayOpts(q);
+    $('#quiz').classList.toggle('easy',easy);
     $('#quiz').innerHTML=`
       <div class="steps" role="img" aria-label="${run.qs.length}문제 중 ${run.i+1}번째">${run.qs.map((x,i)=>`<i class="${i<run.i?(run.missed.includes(x)?'no':'ok'):i===run.i?'now':''}"></i>`).join('')}</div>
-      <div class="q-top"><div class="q-tag">${G2.topicTag(t)} <span>${t.name}</span></div><div class="q-help">${opts.length>2?'<button class="btn small" id="q-hint">💡 힌트</button>':''}${G2.canSay()?'<button class="btn small" id="q-say">🔊 읽어 주기</button>':''}</div></div>
-      <h2 class="q-text">${G2.text(q.q)}</h2>
-      <div class="q-opts">${opts.map((o,k)=>`<button class="q-opt" data-k="${k}"><i>${k+1}</i><span>${G2.text(o)}</span></button>`).join('')}</div>
+      <div class="q-top"><div class="q-tag">${G2.topicTag(t)} <span>${t.name}</span></div><div class="q-help">${opts.length>2?'<button class="btn small" id="q-hint">💡 힌트</button>':''}${ears&&!easy?'<button class="btn small" id="q-say">🔊 읽어 주기</button>':''}</div></div>
+      ${G2.askHtml(q,ears&&easy?'<button class="ear" id="q-say">🔊<b>듣기</b></button>':'')}
+      <div class="${G2.optsClass(q)}">${opts.map((o,k)=>{const b=`<button class="q-opt" data-k="${k}"><i>${k+1}</i>${G2.optHtml(q,o)}</button>`;return each?`<div class="q-cell">${b}<button class="ear" data-ear="${k}" aria-label="${k+1}번 보기 듣기">🔊</button></div>`:b}).join('')}</div>
       <div id="q-after" aria-live="polite"></div>`;
     G2.focus($('.q-text'));
     /* 힌트: 누를 때마다 틀린 보기를 하나씩 지우고, 두 개는 남겨요 */
@@ -120,13 +123,19 @@
       const x=G2.pick(open().filter(b=>opts[+b.dataset.k]!==q.a));x.disabled=true;x.classList.add('out');G2.sfx('flip');
       if(open().length<3){hint.disabled=true;G2.focus($('.q-text'))}
     };
-    const say=$('#q-say');let saying=false;
-    if(say)say.onclick=()=>{
-      if(saying){G2.hush();return}
-      if(!G2.canSay()){G2.toast('이 기기에는 한국어 목소리가 없어요');say.remove();return}
-      G2.say(G2.speakable(q,opts,G2.$$('#quiz .q-opt.out').map(b=>+b.dataset.k)),()=>{saying=false;say.textContent='🔊 읽어 주기'});saying=true;say.textContent='■ 그만 읽기';
+    /* 읽어 주기. 읽는 동안 그 단추는 멈춤 단추가 되고, 읽고 있는 글에 표시가 돼요 */
+    const label=[easy?'🔊<b>듣기</b>':'🔊 읽어 주기',easy?'■<b>그만</b>':'■ 그만 읽기'];let by=null;
+    const mark=el=>{G2.$$('#quiz .saying').forEach(x=>x.classList.remove('saying'));if(el)el.classList.add('saying')};
+    const listen=(btn,parts,spots,face=['🔊','■'])=>{
+      if(by===btn){G2.hush();return}
+      if(!G2.canSay()){G2.toast('이 기기에는 한국어 목소리가 없어요');G2.$$('#quiz .ear,#q-say').forEach(x=>x.remove());return}
+      const at=parts.map((t,i)=>[t,spots[i]]).filter(x=>x[0]);
+      G2.say(at.map(x=>x[0]),()=>{by=null;btn.innerHTML=face[0];mark()},{rate:easy?.8:.9,on:i=>mark(at[i][1])});by=btn;btn.innerHTML=face[1];
     };
+    const say=$('#q-say');
+    if(say)say.onclick=()=>listen(say,G2.speakable(q,opts,G2.$$('#quiz .q-opt.out').map(b=>+b.dataset.k)),[$('#quiz .q-text'),...G2.$$('#quiz .q-opt')],label);
     $('#quiz .q-opts').onclick=e=>{
+      const ear=e.target.closest('[data-ear]');if(ear){listen(ear,[G2.sayOpt(opts[+ear.dataset.ear])],[ear.previousElementSibling]);return}
       const b=e.target.closest('.q-opt');if(!b||b.disabled||G2.tooSoon(e,since))return;
       G2.hush();if(hint)hint.disabled=true;const ok=opts[+b.dataset.k]===q.a;
       if(run.kind!=='class'){rec=loadRec();const r=rec[q.id]||(rec[q.id]={ok:0,no:0});r.last=ok?1:0;r[ok?'ok':'no']++;G2.save('me',rec)}
@@ -135,8 +144,9 @@
       G2.sfx(ok?'correct':'wrong');
       G2.$$('#quiz .q-opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.k]===q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
       const last=run.i===run.qs.length-1;
-      $('#q-after').innerHTML=`<div class="note ${ok?'ok':'no'}"><p><b>${ok?'정답이에요!':G2.text(`정답은 ‘${q.a}’`)}</b>${G2.text(q.note)}</p><button class="btn mark" id="q-next">${last?'결과 보기':'다음 문제 ▶'}</button></div>`;
-      const next=$('#q-next');G2.focus(next);
+      $('#q-after').innerHTML=`<div class="note ${ok?'ok':'no'}">${easy&&ears?'<button class="ear" id="q-why" aria-label="풀이 듣기">🔊</button>':''}<p><b>${ok?'정답이에요!':q.only?`정답은 ${opts.indexOf(q.a)+1}번이에요`:G2.text(`정답은 ‘${q.a}’`)}</b>${G2.text(q.note)}</p><button class="btn mark" id="q-next">${last?'결과 보기':'다음 문제 ▶'}</button></div>`;
+      const next=$('#q-next'),why=$('#q-why');G2.focus(next);
+      if(why)why.onclick=()=>listen(why,[G2.sayOpt(q.note)],[$('#q-after .note p')]);
       next.onclick=()=>{next.onclick=null;G2.hush();run.i++;last?result():question();window.scrollTo(0,0)};
       $('#q-after').scrollIntoView({block:'nearest',behavior:'smooth'});
     };
@@ -149,7 +159,7 @@
       <div class="result"><div class="owl">${G2.pic.owl}</div><h2>${n}문제 중 <em>${ok}문제</em>를 맞혔어요!</h2>
       <p>${missed.length?'틀린 문제는 다시 보면 더 오래 기억해요.':'모두 맞혔어요. 정말 멋져요!'}</p>
       <div class="row">${missed.length?'<button class="btn mark" id="r-wrong">틀린 문제 다시 풀기</button>':''}<button class="btn" data-go="${group?'map':'me'}">${group?'배움 지도로':'다른 문제 고르기'}</button></div></div>${stamp?`<div class="got"><h2>오늘 도장을 받았어요!</h2>${week()}</div>`:''}
-      ${missed.length?`<ul class="missed">${missed.map(q=>`<li><span>${G2.text(q.q)}</span><b>${G2.text(q.a)}</b><small>${G2.text(q.note)}</small></li>`).join('')}</ul>`:''}`;
+      ${missed.length?`<ul class="missed">${missed.map(q=>`<li><span>${G2.text(q.q)}</span><b>${G2.answerPic(q)}${G2.text(q.a)}</b><small>${G2.text(q.note)}</small></li>`).join('')}</ul>`:''}`;
     if(missed.length)$('#r-wrong').onclick=()=>start('틀린 문제 다시 풀기',G2.shuffle([...missed]),group?'class':'free');
     G2.focus($('.result h2'));
     if(!missed.length){G2.confetti();G2.sfx('fanfare')}
