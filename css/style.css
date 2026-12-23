@@ -197,6 +197,7 @@ svg{display:block;max-width:100%}
 .home>.ys-top+.hello{margin-top:auto}
 .home>.ways{margin-bottom:auto}
 .ys-foot{text-align:center;font-size:16px;color:var(--sub);margin-top:calc(4px - var(--gap))}
+.ys-with{color:var(--ink);margin-right:.5em}@media (max-width:900px){.ys-with{display:block;margin:0}}@media (max-width:600px){.ys-foot{margin-top:0}.ys-dot{display:none}}
 .ys-foot a{color:var(--ink);font-weight:700;text-underline-offset:3px;display:inline-block;padding:6px 0}
 @media (max-width:600px){.ys-wide{display:none}.home>.ys-top .btn{padding:6px 14px}}
 
