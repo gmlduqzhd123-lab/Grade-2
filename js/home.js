@@ -47,7 +47,7 @@ G2.screens['']={
           <button class="btn" id="show-qr">학생 접속 QR 보기</button>
         </section>
       </div>
-      <p class="ys-foot"><span class="ys-with">김성환 선생님과 함께 제작했습니다.</span> © 2026 엽쌤. All rights reserved. <span class="ys-dot">·</span> <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a></p>`;
+      <footer class="ys-foot"><p>© 2026 엽쌤 <span class="ys-dot" aria-hidden="true">·</span> <span class="ys-with">김성환 선생님과 함께 제작</span></p><a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 <span aria-hidden="true">→</span></a></footer>`;
     const draw=()=>{G2.pressed('#grade',{grade:G2.grade});G2.$('#n-topics').textContent=G2.myTopics().length;G2.$('#n-daily').textContent=G2.daily();G2.$('#plays').hidden=!G2.canPlay()};draw();
     G2.$('#grade').onclick=e=>{const b=e.target.closest('[data-k]');if(b){G2.sfx('click');G2.setGrade(b.dataset.v);draw()}};
     G2.$('#guide').onclick=guide;
