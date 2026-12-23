@@ -44,7 +44,7 @@ G2.screens['']={
           <button class="btn" id="show-qr">학생 접속 QR 보기</button>
         </section>
       </div>
-      <p class="ys-foot"><span class="ys-with">송현초등학교 김성환 선생님과 함께 제작했습니다.</span> © 2026 엽쌤. All rights reserved. <span class="ys-dot">·</span> <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a></p>`;
+      <p class="ys-foot"><span class="ys-with">김성환 선생님과 함께 제작했습니다.</span> © 2026 엽쌤. All rights reserved. <span class="ys-dot">·</span> <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a></p>`;
     G2.$('#guide').onclick=guide;
     G2.$('#show-qr').onclick=()=>G2.showQr('me','태블릿으로 찍어요');
   }
