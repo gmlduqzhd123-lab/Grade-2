@@ -3,9 +3,9 @@
 .start-row{position:sticky;bottom:12px;z-index:2;pointer-events:none}.start-row .btn{pointer-events:auto;box-shadow:0 0 0 6px var(--paper)}#g-time{margin-right:.6em}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#FFF4C9;border-radius:18px;padding:14px 22px;margin-bottom:18px;font-size:clamp(19px,1.5vw,27px)}
 .setup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,26px)}
-@media (max-width:1000px){.setup{grid-template-columns:1fr}}
+@media (max-width:1000px){.setup{grid-template-columns:minmax(0,1fr)}}
 .panel{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:clamp(16px,1.6vw,30px)}
-.panel h2{font-size:clamp(26px,2vw,38px);margin-bottom:14px}.panel h4{font-size:clamp(19px,1.4vw,26px);margin:16px 0 8px}
+.panel h2{font-size:clamp(26px,2vw,38px);margin-bottom:14px}.panel h3{font-size:clamp(19px,1.4vw,26px);margin:16px 0 8px}
 .team-row{display:flex;gap:12px;margin-top:14px}
 .emo{width:68px;height:68px;font-size:38px;border:4px solid var(--c);border-radius:14px;flex:none;line-height:1}
 .team-row input{flex:1;min-width:0;font-family:var(--head);font-size:clamp(21px,1.6vw,30px);padding:8px 16px;border:3px solid var(--c);border-radius:14px;background:#fff}
@@ -15,7 +15,8 @@
 .opt select{font-family:var(--head);font-size:clamp(18px,1.4vw,26px);padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
 .opt input{width:36px;height:36px;flex:none;accent-color:var(--int)}
 
-.game .bar{margin-bottom:10px}.g-tools{display:flex;gap:8px;flex-wrap:wrap}.game .bar .btn{white-space:nowrap}
+.game .bar{margin-bottom:10px}.g-tools{display:flex;gap:8px;flex-wrap:wrap}
+#g-more{position:relative}#g-more summary{list-style:none;cursor:pointer;display:grid;place-items:center}#g-more summary::-webkit-details-marker{display:none}#g-more[open] summary{background:var(--mark)}#g-more>div{position:absolute;left:0;top:calc(100% + 8px);z-index:5;display:grid;gap:8px;padding:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;width:max-content}.game .bar .btn{white-space:nowrap}
 @media (max-width:1300px){.game .bar{gap:8px}.game .bar .btn{padding-inline:9px;font-size:16px}.g-tools{gap:5px}.game .bar .count{font-size:16px}}
 /* 키 낮춤: 학생이 누르는 칸과 보기를 화면 아래로 내려요 */
 @media (min-width:901px){.low .arena{--bs:min(62dvh,54vw);align-items:stretch}.low .center{justify-content:space-between}.low .arena aside{justify-content:center}.low .overlay{align-items:end}}
@@ -42,20 +43,22 @@
 @keyframes beat{50%{box-shadow:inset 0 0 0 calc(var(--bs)/70) var(--mark)}}
 .tcard{background:#fff;border:4px solid var(--c);border-radius:18px;padding:clamp(10px,1vw,18px);width:100%;max-width:340px;margin:auto;transition:transform .25s}
 .tcard.turn{box-shadow:0 0 0 7px var(--mark);transform:scale(1.04)}
-.t-top{display:flex;align-items:center;gap:10px;font-family:var(--head);font-size:clamp(19px,1.6vw,31px)}.t-top .ava{font-size:1.5em;line-height:1}.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank{color:var(--d);font-size:.8em}
+.t-top{display:flex;align-items:center;gap:10px;font-family:var(--head);font-size:clamp(19px,1.6vw,31px)}.t-top .ava{font-size:1.5em;line-height:1}.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank{color:var(--d);font-size:max(16px,.8em)}
 .sc{position:relative;font-family:var(--head);font-size:clamp(40px,3.7vw,76px);line-height:1.15;color:var(--d)}.sc small{font-size:.4em;margin-left:.15em}
 .float{position:absolute;right:0;bottom:.2em;font-size:.55em;animation:up 1.6s forwards}.float.up{color:var(--ok)}.float.down{color:var(--no)}
 @keyframes up{0%{transform:translateY(12px);opacity:0}25%,70%{opacity:1}100%{transform:translateY(-20px);opacity:0}}
 .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:clamp(16px,1.1vw,21px)}
 .t-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-family:var(--head);font-size:clamp(16px,1.2vw,22px)}.adj{display:flex;gap:6px}
-.adj button{border:2px solid var(--line);border-radius:9px;min-width:46px;min-height:38px;font-family:var(--head);font-size:16px;color:var(--sub)}
-@media (max-width:900px){.game.full{height:auto;min-height:100dvh}.arena{--bs:min(92vw,66dvh);grid-template-columns:1fr 1fr;align-items:start}.center{grid-column:1/-1;grid-row:1;align-items:center}.banner{width:var(--bs)}.game .bar{flex-wrap:wrap}}
+.adj button{border:2px solid var(--line);border-radius:9px;min-width:50px;min-height:44px;font-family:var(--head);font-size:17px;color:var(--sub)}
+@media (max-width:900px){.game.full{height:auto;min-height:100dvh}.arena{--bs:min(100vw - 2*var(--pad),66dvh);grid-template-columns:1fr 1fr;align-items:start}.arena aside{min-width:0}.center{grid-column:1/-1;grid-row:1;align-items:center}.banner{width:var(--bs)}.game .bar{flex-wrap:wrap}}
+
+@media (max-width:480px){.arena{gap:12px 8px}.tcard{padding:8px;border-width:3px}.t-top{gap:5px;font-size:17px}.t-top .ava{font-size:1.2em}.banner{padding:8px 12px;gap:10px}.meta{gap:2px 10px}.t-foot{flex-wrap:wrap}}
 
 /* 전자칠판 문제 창 */
 .box.quiz{width:min(1560px,100%);padding:0}
 .q-head{display:flex;justify-content:space-between;gap:16px;background:var(--c);color:#fff;font-family:var(--head);font-size:clamp(24px,2.2vw,44px);padding:.4em 1em}
 .q-body{padding:clamp(16px,2vw,38px) clamp(18px,2.6vw,52px)}
-.q-where{display:flex;align-items:center;gap:.6em}.q-where button{font-size:max(16px,.5em);padding:.4em .8em;border:2px solid #fff;border-radius:10px;color:#fff;font-family:var(--head);line-height:1.1}
+.q-where{display:flex;align-items:center;gap:.6em}.q-where button{font-size:max(16px,.5em);min-height:44px;padding:.4em .8em;border:2px solid #fff;border-radius:10px;color:#fff;font-family:var(--head);line-height:1.1}
 .q-timer{display:flex;background:var(--rule);height:clamp(48px,5vh,60px)}.q-timer>div{position:relative;flex:1}.q-timer button{flex:none;min-width:8.2em;background:var(--ink);color:#fff;font:400 clamp(18px,1.4vw,26px)/1 var(--head)}.q-timer i{display:block;height:100%;background:var(--mark)}.q-timer span{position:absolute;inset:0;text-align:center;display:grid;place-items:center;font:400 clamp(22px,1.7vw,32px)/1 var(--head)}
 .quiz .q-tag{font-size:clamp(18px,1.4vw,28px)}
 .quiz .q-text{font-size:clamp(30px,min(3.7vw,6.6vh),74px);line-height:1.32}

@@ -16,9 +16,9 @@
   const plain=s=>MARK[s]||s.replace(/[「」『』‘’[\]]/g,'').replace(/\(\s*\)/g,' 빈칸 ').replace(/○○/g,'누구누구').replace(/○/g,' 동그라미').replace(/△/g,' 세모').replace(/□/g,' 네모')
     .replace(/×/g,' 곱하기 ').replace(/\+/g,' 더하기 ').replace(/−/g,' 빼기 ').replace(/=/g,' 는 ').replace(/cm/g,'센티미터').replace(/m/g,'미터').replace(/\s+/g,' ').trim();
   /* 소리나 맞춤법을 묻는 문제는 읽어 주면 답이 드러나서, 그 낱말과 보기는 빼고 읽어요 */
-  G2.speakable=(q,opts)=>{
+  G2.speakable=(q,opts,skip=[])=>{
     const sound=q.opts[0].startsWith('['),spell=/바르게 쓴/.test(q.q);
     if(sound||spell)return plain(q.q.replace(/‘[^’]*’/,'이 낱말'))+' 보기는 눈으로 읽어 보세요.';
-    return `${plain(q.q)} ${opts.map((o,i)=>`${i+1}번. ${plain(o)}.`).join(' ')}`;
+    return `${plain(q.q)} ${opts.map((o,i)=>skip.includes(i)?'':`${i+1}번. ${plain(o)}.`).filter(Boolean).join(' ')}`;
   };
 })();

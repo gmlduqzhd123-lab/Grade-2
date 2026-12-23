@@ -25,15 +25,16 @@
 <script src="ys-qr.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<!-- 글꼴은 화면을 막지 않고 나중에 받아요. 학교 인터넷에서 막혀 있으면 기기의 글꼴로 나와요 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/bingo.css">
 </head>
 <body>
-<main id="app"></main>
+<main id="app"><p class="boot">불러오는 중이에요.<span>오래 걸리면 인터넷 연결을 확인하고 새로고침해 주세요.</span></p></main>
 <div id="modal" class="overlay" hidden></div>
 <div id="ask" class="overlay" hidden></div>
-<div id="announce" hidden></div>
+<div id="announce" role="status" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <noscript>이 앱을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
 <script src="js/core.js"></script>

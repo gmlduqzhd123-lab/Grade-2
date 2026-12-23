@@ -2,7 +2,7 @@
 "use strict";
 (()=>{
   const $=G2.$;
-  const open=new Set(G2.load('map',[]).filter(id=>G2.topic(id)));
+  const open=new Set(G2.load('map',[],Array.isArray).filter(id=>G2.topic(id)));
   let sem='1',subj='kor',mode='card';
   const scope=()=>mode==='mind'?G2.topics:G2.topics.filter(t=>t.sem===sem&&t.subj===subj);
   const keep=()=>G2.save('map',[...open]);
@@ -25,15 +25,16 @@
     return `<div class="mstage"><svg viewBox="0 0 ${W} ${H}" fill="none" stroke-linecap="round" aria-hidden="true">${lines}</svg>${nodes}</div>`;
   }
   function fit(){const b=$('.mind'),s=$('.mstage');if(s)s.style.transform=`translate(-50%,-50%) scale(${Math.min(b.clientWidth/W,b.clientHeight/H)})`}
-  function draw(){
+  const draw=()=>G2.keepFocus(paint);
+  function paint(){
     const items=scope(),opened=items.filter(t=>open.has(t.id)).length;
     $('#map-body').innerHTML=mode==='mind'?`<div class="mind">${mind()}</div>`
       :`<div class="topics n${items.length} ${subj}">${items.map(t=>{const o=open.has(t.id);const e=`<span class="e" aria-hidden="true">${t.icon}</span>`;return o?`<div class="topic open">${e}<b>${t.name}</b><span class="l">${t.learn}</span><button class="btn small" data-solve="${t.id}" aria-label="${t.name} 문제 풀기">문제 풀기</button></div>`:`<button class="topic" data-id="${t.id}">${e}<span class="h">${t.hint}</span><span class="q">?</span></button>`}).join('')}</div>`;
     fit();
     $('#map-count').textContent=`${open.size} / ${G2.topics.length}`;
-    $('#m-open').disabled=opened===items.length;$('#m-close').disabled=!opened;
+    $('#m-open').disabled=opened===items.length;$('#m-cover').disabled=!opened;
     $('#map-filter').hidden=mode==='mind';
-    G2.$$('#map-tools [data-k]').forEach(b=>{const on=({mode,sem,subj})[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    G2.pressed('#map-tools',{mode,sem,subj});
   }
   function change(fn){
     const before=open.size;fn();keep();draw();
@@ -44,24 +45,21 @@
     render(el){
       el.innerHTML=G2.bar('배움 지도','','<span class="count">연 카드 <b id="map-count"></b></span>')+`
         <div class="tools" id="map-tools">
-          <div class="seg"><button data-k="mode" data-v="card">카드로 찾기</button><button data-k="mode" data-v="mind">한눈에 보기</button></div>
-          <div class="filter" id="map-filter">
-            <div class="seg"><button data-k="sem" data-v="1">1학기</button><button data-k="sem" data-v="2">2학기</button></div>
-            <div class="seg subj"><button data-k="subj" data-v="kor">국어</button><button data-k="subj" data-v="math">수학</button><button data-k="subj" data-v="int">통합</button></div>
-          </div>
-          <div class="tail"><button class="btn small" id="m-open">모두 열기</button><button class="btn small" id="m-close">다시 덮기</button></div>
+          <div class="seg" role="group" aria-label="보는 방법"><button data-k="mode" data-v="card">카드로 찾기</button><button data-k="mode" data-v="mind">한눈에 보기</button></div>
+          <div class="filter" id="map-filter">${G2.semSeg}${G2.subjSeg()}</div>
+          <div class="tail"><button class="btn small" id="m-open">모두 열기</button><button class="btn small" id="m-cover">다시 덮기</button></div>
         </div>
         <div id="map-body"></div>`;
       $('#map-tools').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset;if(k==='mode')mode=v;else if(k==='sem')sem=v;else subj=v;draw()};
       $('#map-body').onclick=e=>{
         const s=e.target.closest('[data-solve]');if(s){G2.sfx('click');G2.solveTopic(s.dataset.solve);return}
         const b=e.target.closest('[data-id]');if(!b)return;
-        if(!open.has(b.dataset.id)){G2.sfx('good');change(()=>open.add(b.dataset.id));return}
-        const t=G2.topic(b.dataset.id),box=G2.openModal(`<div class="topic-pop ${t.subj}"><span class="e">${t.icon}</span><h2>${t.name}</h2><p>${t.learn}</p></div><div class="row"><button class="btn" id="m-close">닫기</button><button class="btn mark" id="m-solve">문제 풀기</button></div>`,'center');
-        $('#m-close',box).onclick=G2.closeModal;$('#m-solve',box).onclick=()=>G2.solveTopic(t.id);
+        if(!open.has(b.dataset.id)){G2.sfx('good');change(()=>open.add(b.dataset.id));G2.focus($(`[data-solve="${b.dataset.id}"]`));return}
+        const t=G2.topic(b.dataset.id),box=G2.openModal(`<div class="topic-pop ${t.subj}"><span class="e">${t.icon}</span><h2>${t.name}</h2><p>${t.learn}</p></div><div class="row"><button class="btn" id="m-close">닫기</button><button class="btn" id="m-send">태블릿으로 보내기</button><button class="btn mark" id="m-solve">문제 풀기</button></div>`,'center');
+        $('#m-close',box).onclick=G2.closeModal;$('#m-solve',box).onclick=()=>G2.solveTopic(t.id);$('#m-send',box).onclick=()=>G2.sendTopic(t.id);
       };
       $('#m-open').onclick=()=>change(()=>scope().forEach(t=>open.add(t.id)));
-      $('#m-close').onclick=()=>change(()=>scope().forEach(t=>open.delete(t.id)));
+      $('#m-cover').onclick=()=>change(()=>scope().forEach(t=>open.delete(t.id)));
       addEventListener('resize',fit);draw();
     },
     leave(){removeEventListener('resize',fit)}

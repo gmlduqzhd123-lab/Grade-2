@@ -5,9 +5,9 @@
 (()=>{
 const $=G2.$,$$=G2.$$,esc=G2.esc,sfx=G2.sfx,pick=G2.pick;
 const TEAMS=[
-  {name:'1모둠',emoji:'🦊',color:'#D9483B',dark:'#9E2B21'},
+  {name:'1모둠',emoji:'🦊',color:'#C4382B',dark:'#9E2B21'},
   {name:'2모둠',emoji:'🐳',color:'#2B6CC4',dark:'#1B4888'},
-  {name:'3모둠',emoji:'🐸',color:'#2B8A57',dark:'#1A5C39'},
+  {name:'3모둠',emoji:'🐸',color:'#237A4B',dark:'#1A5C39'},
   {name:'4모둠',emoji:'🦄',color:'#8A56C2',dark:'#5D3589'}
 ];
 const EMOJIS=['🦊','🐳','🐸','🦄','🐯','🐼','🐰','🐻','🐧','🐙','🦁','🐲','🐱','🐶','🐥','🦖','🐨','🐝','🦉','🐹'];
@@ -41,14 +41,21 @@ const reward=id=>REWARDS.find(r=>r.id===id);
 
 /* ================= 설정 ================= */
 const DEF={count:4,time:30,timer:0,rounds:0,chance:true,rewards:true,comeback:true,penalties:false,strong:false,sem:'0',subj:'all'};
-let setup=G2.load('bingo_setup',null);
-if(!setup||!Array.isArray(setup.teams)||setup.teams.length!==4)setup={teams:TEAMS.map(t=>({name:t.name,emoji:t.emoji}))};
+let setup=G2.load('bingo_setup',null,s=>Array.isArray(s.teams)&&s.teams.length===4&&s.teams.every(t=>G2.isObj(t)&&typeof t.name==='string'&&EMOJIS.includes(t.emoji)));
+if(!setup)setup={teams:TEAMS.map(t=>({name:t.name,emoji:t.emoji}))};
 setup.opt={...DEF,...setup.opt};
+for(const k in DEF)if(typeof setup.opt[k]!==typeof DEF[k]||k==='count'&&![2,3,4].includes(setup.opt.count))setup.opt[k]=DEF[k];
 if(!setup.rule){setup.rule=2;setup.opt.penalties=false} // 예전에 저장된 설정도 벌칙 카드는 한 번 꺼 둬요
 const keepSetup=()=>G2.save('bingo_setup',setup);
 function loadGame(){
-  const s=G2.load('bingo_game',null);
-  return s&&s.v===2&&s.tiles.every(t=>!t.q||G2.question(t.q))&&(!s.ask||G2.question(s.ask.q))?s:null;
+  /* 저장된 값이 손상됐으면 하던 게임이 없는 것으로 봐요 */
+  return G2.load('bingo_game',null,s=>{
+    const n=s.teams.length,ok=k=>Number.isInteger(k)&&k>=0&&k<n;
+    return s.v===2&&n>=2&&n<=4&&s.teams.every(t=>typeof t.name==='string'&&Number.isFinite(t.bonus))&&ok(s.turn)&&Number.isInteger(s.round)&&G2.isObj(s.opt)&&G2.isObj(s.stats)
+      &&s.lines.length===12&&Array.isArray(s.log)&&Array.isArray(s.used)&&s.tiles.length===25&&s.tiles.every(t=>(t.owner===-1||ok(t.owner))&&(!t.q||G2.question(t.q)))
+      &&(s.phase!=='ask'||G2.question(s.ask.q)&&ok(s.ask.who)&&Array.isArray(s.ask.opts)&&Array.isArray(s.ask.out))&&(s.phase!=='cards'||s.cards.every(c=>reward(c.id)))
+      &&(!String(s.phase).startsWith('team:')||reward(s.phase.slice(5)))&&(!s.pending||['grab','steal','swap','bomb'].includes(s.pending.type));
+  });
 }
 const OPTS=[
   ['time','수업 시간','시간이 되면 그 라운드까지만 해요',[[0,'없음'],[15,'15분'],[20,'20분'],[30,'30분']]],
@@ -60,12 +67,13 @@ const OPTS=[
   ['penalties','벌칙 카드','꽝, 점수 −10, 벌칙 미션이 섞여요'],
   ['strong','강력 카드','폭탄과 점수 바꾸기가 섞여요']
 ];
-function drawSetup(){
+const drawSetup=()=>G2.keepFocus(paintSetup);
+function paintSetup(){
   const o=setup.opt,n=G2.inScope(o.sem,o.subj).length;
   $('#t-count').innerHTML=[2,3,4].map(k=>`<button data-count="${k}" class="${o.count===k?'on':''}" aria-pressed="${o.count===k}">${k}팀</button>`).join('');
   $('#t-rows').innerHTML=setup.teams.slice(0,o.count).map((t,k)=>`<div class="team-row" style="--c:${TEAMS[k].color}"><button class="emo" data-emo="${k}" aria-label="${k+1}번째 팀 캐릭터 바꾸기">${t.emoji}</button><input data-name="${k}" maxlength="8" value="${esc(t.name)}" placeholder="${TEAMS[k].name}" aria-label="${k+1}번째 팀 이름"></div>`).join('');
   const seg=(key,list)=>`<div class="seg wide">${list.map(([v,l])=>`<button data-pick="${key}" data-v="${v}" class="${o[key]===v?'on':''}" aria-pressed="${o[key]===v}">${l}</button>`).join('')}</div>`;
-  $('#q-pick').innerHTML=`<h4>학기</h4>${seg('sem',[['0','전체'],['1','1학기'],['2','2학기']])}<h4>과목</h4>${seg('subj',[['all','전체'],['kor','국어'],['math','수학'],['int','통합']])}
+  $('#q-pick').innerHTML=`<h3>학기</h3>${seg('sem',[['0','전체'],['1','1학기'],['2','2학기']])}<h3>과목</h3>${seg('subj',[['all','전체'],['kor','국어'],['math','수학'],['int','통합']])}
     <p class="info"><b>${n}문제</b> 중 25문제가 빙고판에 올라가요.<br>틀린 칸에는 남은 문제가 새로 들어가요.</p>`;
   $('#o-rows').innerHTML=OPTS.map(([k,name,sub,list])=>`<label class="opt"><span>${name}<small>${sub}</small></span>${list?`<select data-opt="${k}">${list.map(([v,l])=>`<option value="${v}" ${o[k]===v?'selected':''}>${l}</option>`).join('')}</select>`:`<input type="checkbox" data-opt="${k}" ${o[k]?'checked':''} ${['comeback','penalties','strong'].includes(k)&&!o.rewards?'disabled':''}>`}</label>`).join('');
 }
@@ -141,10 +149,11 @@ G2.screens.game={
     if(!S)S=loadGame();
     if(!S){location.replace('#/bingo');return}
     lock=false;lastScores=null;
-    el.innerHTML=`<header class="bar"><button class="btn small" data-go="bingo">◀ 나가기</button>
-        <div class="g-tools"><button class="btn small" id="g-undo">되돌리기</button><button class="btn small" id="g-low"></button>${G2.fullBtn()}<button class="btn small" id="g-log">기록</button><button class="btn small" id="g-sfx"></button><button class="btn small" id="g-bgm"></button><button class="btn small" id="g-how">방법</button></div>
+    el.innerHTML=`<header class="bar"><button class="btn small" data-go="bingo">◀ 나가기</button><h1 class="hide">빙고 땅따먹기</h1>
+        <div class="g-tools"><button class="btn small" id="g-undo">되돌리기</button>${G2.fullBtn()}<details id="g-more"><summary class="btn small">더 보기</summary><div><button class="btn small" id="g-low"></button><button class="btn small" id="g-sfx"></button><button class="btn small" id="g-bgm"></button><button class="btn small" id="g-log">게임 기록</button><button class="btn small" id="g-how">게임 방법</button></div></details></div>
         <div class="bar-right"><span class="count" id="g-time"></span><span class="count" id="g-round"></span><button class="btn small ink" id="g-end"></button></div></header>
-      <div class="arena" id="arena"><aside id="side-l"></aside><div class="center"><div class="banner" id="banner"></div><div class="board" id="board"></div></div><aside id="side-r"></aside></div>`;
+      <div class="arena" id="arena"><aside id="side-l" aria-label="왼쪽 점수판"></aside><div class="center"><div class="banner" id="banner"></div><div class="board" id="board"></div></div><aside id="side-r" aria-label="오른쪽 점수판"></aside></div>`;
+    el.onclick=e=>{if(!e.target.closest('#g-more'))$('#g-more').open=false};
     $('#board').onclick=e=>{const b=e.target.closest('.tile');if(b)tapTile(+b.dataset.i)};
     $('#banner').onclick=async e=>{
       if(e.target.id!=='skip'||G2.busy)return;
@@ -195,7 +204,7 @@ function showTime(){
   const el=$('#g-time');if(!el)return;const left=S.opt.time*60000-(S.clock||0);
   el.hidden=!S.opt.time||S.over;el.textContent=left<=0?'마지막 라운드':left<60000?'1분도 안 남음':`남은 시간 ${Math.ceil(left/60000)}분`;
 }
-function draw(){save();if(!$('#board'))return;board();teams();top();banner()}
+function draw(){save();if($('#board'))G2.keepFocus(()=>{board();teams();top();banner()})}
 function targets(p){
   const me=S.turn,own=ALL.filter(i=>S.tiles[i].owner===me),opp=ALL.filter(i=>S.tiles[i].owner>=0&&S.tiles[i].owner!==me),empty=ALL.filter(i=>S.tiles[i].owner<0);
   if(p.type==='grab'){const adj=empty.filter(i=>near(i).some(n=>S.tiles[n].owner===me));return adj.length?adj:empty}
@@ -293,6 +302,7 @@ function openAsk(){
       after.innerHTML='<div class="row"><button class="btn mark" id="q-ok" disabled>정답 확인</button></div>';
       $('#q-ok',after).onclick=()=>submit(picked);
     }
+    if(!box.contains(document.activeElement))G2.focus(box);
     showTimer();
   }
   /* k가 null이면 아무것도 고르지 못하고 시간이 끝난 거예요 */
@@ -316,7 +326,7 @@ function openAsk(){
     opts.forEach((x,k)=>{x.disabled=true;x.classList.remove('pick');x.classList.toggle('right',A.opts[k]===q.a);x.classList.toggle('wrong',A.out.includes(k))});
     after.innerHTML=`<div class="note ${ok||helper?'ok':'no'}"><p><b>${ok?'정답이에요!':helper?`${esc(helper.name)} 도전 성공! +${CHANCE}점`:`정답은 ‘${esc(q.a)}’`}</b>${esc(q.note)}</p><button class="btn mark" id="q-next">${ok&&!bonus&&S.opt.rewards?'보상 카드 고르기':'계속하기'}</button></div>`;
     after.scrollIntoView({block:'nearest'});
-    $('#q-next',after).onclick=()=>{G2.closeModal();answered(A.i,ok)};
+    const next=$('#q-next',after);G2.focus(next);next.onclick=()=>{next.onclick=null;G2.closeModal();answered(A.i,ok)};
   }
   $('.q-opts',box).onclick=e=>{
     const b=e.target.closest('.q-opt');if(!b||b.disabled||!S.ask)return;
@@ -404,18 +414,18 @@ function drawCards(){
   return out;
 }
 function showCards(){
-  const t=S.teams[S.turn],cs=S.cards.map(c=>({...reward(c.id),mission:c.mission})),open=!!S.cards[0].open;
+  const t=S.teams[S.turn],cs=S.cards.map(c=>({...reward(c.id),mission:c.mission})),open=!!S.cards[0].open,since=Date.now();
   const box=G2.openModal(`<div class="q-head"><span>${t.emoji} ${esc(t.name)}</span><span>${open?'🚀 역전 찬스':'보상 카드'}</span></div><div class="q-body"><h2 class="c-title">${open?'카드를 보고 한 장 골라요':'카드를 한 장 골라요'}</h2>
     <div class="rcards">${cs.map((c,k)=>`<button class="rcard ${open?'flip':''}" data-k="${k}" aria-label="${open?c.name:`${k+1}번째 카드`}"><span class="inner"><span class="back">?</span><span class="front ${c.kind}"><span class="ci">${c.icon}</span><b>${c.name}</b><small>${c.mission||c.desc}</small></span></span></button>`).join('')}</div><div class="row c-foot" id="c-foot"></div></div>`,'quiz');
   box.style.setProperty('--c',t.color);
   $('.rcards',box).onclick=e=>{
-    const b=e.target.closest('.rcard');if(!b||b.disabled)return;
+    const b=e.target.closest('.rcard');if(!b||b.disabled||G2.tooSoon(e,since))return;
     const c=cs[+b.dataset.k];sfx('flip');b.classList.add('flip','chosen');$$('.rcard',box).forEach(x=>x.disabled=true);
     setTimeout(()=>{
       if(!box.isConnected)return;
       sfx(c.kind);$$('.rcard',box).forEach(x=>{if(x!==b)x.classList.add('flip','dim')});
       $('#c-foot').innerHTML=`<button class="btn mark big" id="c-ok">${c.kind==='bad'?'확인':c.name+' 받기'}</button>`;
-      $('#c-ok').onclick=()=>{G2.closeModal();apply(c)};
+      const ok=$('#c-ok');G2.focus(ok);ok.onclick=()=>{ok.onclick=null;G2.closeModal();apply(c)};
     },open?0:600);
   };
 }
@@ -471,10 +481,10 @@ async function aim(i){
   finish();
 }
 function pickTeam(r){
-  S.phase='team:'+r.id;S.cards=null;save();
+  S.phase='team:'+r.id;S.cards=null;save();const since=Date.now();
   const box=G2.openModal(`<h2>${r.icon} ${r.name}</h2><p>${r.desc}</p><p><b>${tag(S.turn)}</b>, 어느 팀을 고를까요?</p><div class="row">${S.teams.map((t,k)=>k===S.turn?'':`<button class="btn pickteam" data-t="${k}" style="--c:${t.color}"><span>${t.emoji}</span>${esc(t.name)}<small>${score(k)}점${t.shield&&r.id!=='gift'?' · 방패 있음':''}</small></button>`).join('')}</div>`,'center');
   box.onclick=async e=>{
-    const b=e.target.closest('[data-t]');if(!b)return;
+    const b=e.target.closest('[data-t]');if(!b||G2.tooSoon(e,since))return;
     const g=gen,k=+b.dataset.t,A=S.teams[S.turn],B=S.teams[k];G2.closeModal();lock=true;
     let note=null;
     if(r.id==='gift'){A.bonus-=10;B.bonus+=10;sfx('coin');G2.toast(`${B.name}에 10점을 선물했어요`)}
@@ -516,7 +526,7 @@ function howto(){
     <li>칸 하나는 ${TILE}점, 가로·세로·대각선 한 줄을 채우면 빙고 ${BINGO}점이에요. 숨은 황금 칸 ${GOLD}개는 점수가 2배예요.</li>
     <li>모든 모둠이 똑같은 횟수만큼 도전하면 게임이 끝나요.</li></ol>
     <h3>카드</h3><div class="rw">${REWARDS.filter(r=>(!r.strong||setup.opt.strong)&&(r.kind==='good'||setup.opt.penalties)&&(r.id!=='comeback'||setup.opt.comeback)).map(r=>`<div class="${r.kind}"><span>${r.icon}</span><p><b>${r.name}</b>${r.desc}</p></div>`).join('')}</div>
-    <h3>선생님께</h3><p>점수판의 −10, +10으로 점수를 고치고, ‘되돌리기’로 한 단계씩 돌아갈 수 있어요. 문제를 잘못 열었을 때는 문제 창 위의 ‘선생님 취소’를 눌러요. 학생 손이 위쪽 칸에 닿지 않으면 ‘키 낮춤’을 켜요. 게임은 자동으로 저장돼요. 게임이 끝나면 ‘틀린 문제 QR’로 학생 태블릿에 문제를 보낼 수 있어요.</p>
+    <h3>선생님께</h3><p>점수판의 −10, +10으로 점수를 고치고, ‘되돌리기’로 한 단계씩 돌아갈 수 있어요. 문제를 잘못 열었을 때는 문제 창 위의 ‘선생님 취소’를 눌러요. 학생 손이 위쪽 칸에 닿지 않으면 ‘더 보기’에서 ‘키 낮춤’을 켜요. 게임은 자동으로 저장돼요. 게임이 끝나면 ‘틀린 문제 QR’로 학생 태블릿에 문제를 보낼 수 있어요.</p>
     <div class="row"><button class="btn mark" id="m-close">닫기</button></div>`);
   $('#m-close',box).onclick=G2.closeModal;
 }

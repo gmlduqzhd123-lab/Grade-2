@@ -9,11 +9,22 @@ G2.showQr=(hash,title,text='')=>{
     :`<h2>아직 QR을 만들 수 없어요</h2><p>지금은 이 컴퓨터에 있는 파일을 열었어요. 앱을 인터넷 주소로 올린 뒤 그 주소에서 열면 QR이 나와요.</p><div class="row"><button class="btn mark" id="m-close">닫기</button></div>`,'center');
   G2.$('#m-close',box).onclick=G2.closeModal;
 };
+G2.sendTopic=id=>G2.showQr('topic/'+id,'태블릿으로 찍어요',`‘${G2.topic(id).name}’ 문제를 풀어요`);
+function guide(){
+  const box=G2.openModal(`<h2>사용 방법</h2><ol class="how">
+    <li><b>다 함께</b> 전자칠판에서 활동을 하나 골라요.</li>
+    <li><b>나 혼자</b> ‘학생 접속 QR’을 태블릿으로 찍고 ‘오늘의 10문제’를 풀어요.</li>
+    <li><b>다시 풀기</b> 빙고에서 틀린 문제나 배움 지도의 주제를 QR로 태블릿에 보내요.</li></ol>
+    <h3>40분 수업에 쓴다면</h3><ul class="plan"><li><b>도입 5분</b>그림 퀴즈 3~4장</li><li><b>시범 5분</b>배움 지도에서 한 주제 함께 풀기</li><li><b>활동 25분</b>빙고 땅따먹기 (수업 시간 20분)</li><li><b>정리 5분</b>틀린 문제 QR로 혼자 풀기</li></ul>
+    <h3>기록은 어디에 남나요?</h3><p>푼 기록과 도장은 그 기기의 브라우저에만 남아요. 다른 기기에서는 보이지 않고, 이름은 묻지 않아요. 태블릿을 함께 쓰면 ‘다음 친구에게’를 눌러 기록을 지우고 넘겨요.</p>
+    <div class="row"><button class="btn mark" id="m-close">닫기</button></div>`);
+  G2.$('#m-close',box).onclick=G2.closeModal;
+}
 G2.screens['']={
   cls:'home',
   render(el){
     el.innerHTML=`
-      <div class="ys-top"><button type="button" class="btn small" data-ys-install>📲 <span class="ys-wide">앱 </span>설치</button><button type="button" class="btn small" data-qr aria-label="QR 코드로 접속">📱 QR</button></div>
+      <div class="ys-top"><button type="button" class="btn small" id="guide">사용 방법</button><button type="button" class="btn small" data-ys-install>📲 <span class="ys-wide">앱 </span>설치</button><button type="button" class="btn small" data-qr aria-label="QR 코드로 접속">📱 QR</button></div>
       <div class="hello">
         <div class="owl">${G2.pic.owl}</div>
         <div><h1 aria-label="2학년 복습">${G2.cells('2학년 복습')}</h1><p>일 년 동안 배운 국어, 수학, 통합을 다시 만나 봐요.</p></div>
@@ -34,6 +45,7 @@ G2.screens['']={
         </section>
       </div>
       <p class="ys-foot">© 2026 엽쌤. All rights reserved. · <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a></p>`;
+    G2.$('#guide').onclick=guide;
     G2.$('#show-qr').onclick=()=>G2.showQr('me','태블릿으로 찍어요');
   }
 };
