@@ -169,6 +169,15 @@ const TESTS={
     }
     await P.size(768,1024);await P.run("await go('me','#me-today');$('#me-today').click();await solve(true);await till('.q-opt');window.q0=$('.q-text').textContent;$('#q-hint')?.click()");
     await P.size(1024,768);
+    /* 문제, 보기, 해설, 배운 내용을 휴대전화 너비 여러 가지로 그려 봐요 */
+    await P.size(390,844);
+    const split=await P.run(`const box=document.createElement('p');box.style.cssText='position:absolute;left:0;top:0;font-size:24px';$('#app').append(box);
+      const all=[...G2.questions.flatMap(q=>[q.q,q.note,...q.opts,'정답은 ‘'+q.a+'’']),...G2.topics.map(t=>t.learn)],bad=[],r=document.createRange();
+      for(const w of [230,270,330])for(const s of all){box.style.width=w+'px';box.innerHTML=G2.text(s);if(box.textContent!==s){bad.push('글이 바뀜 '+s);continue}
+        const at=[];const tw=document.createTreeWalker(box,4);for(let n;n=tw.nextNode();)for(let i=0;i<n.length;i++){r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();at.push([n.data[i],b.top+b.height/2])}
+        at.forEach(([c,y],i)=>{const p=at[i-1];if(p&&/\\S/.test(c)&&/\\S/.test(p[0])&&y-p[1]>8)bad.push(s.slice(Math.max(0,i-6),i+4))})}
+      box.remove();return [...new Set(bad)].slice(0,5)`);
+    is('휴대전화에서 낱말 중간이 끊기지 않는다 '+split.join(' / '),!split.length);
     is('돌려도 풀던 문제가 그대로다',await P.run("return $('.q-text').textContent===q0&&get('run').i===1"));
     await P.size(390,500);
     is('풀고 돌아오면 보던 자리와 고른 과목이 그대로다',await P.run("await go('me','#me-topics');$('[data-v=\"2\"]').click();$('[data-v=int]').click();scrollTo(0,400);await zz(40);const y=scrollY;$('[data-topic]').click();await till('.q-opt');history.back();await till('#me-topics');await zz(60);return y>0&&Math.abs(scrollY-y)<3&&$('[data-v=int]').classList.contains('on')"));

@@ -58,7 +58,7 @@
 .box.quiz{width:min(1560px,100%);padding:0}
 .q-head{display:flex;justify-content:space-between;gap:16px;background:var(--c);color:#fff;font-family:var(--head);font-size:clamp(24px,2.2vw,44px);padding:.4em 1em}
 .q-body{padding:clamp(16px,2vw,38px) clamp(18px,2.6vw,52px)}
-.q-where{display:flex;align-items:center;gap:.6em}.q-where button{font-size:max(16px,.5em);min-height:44px;padding:.4em .8em;border:2px solid #fff;border-radius:10px;color:#fff;font-family:var(--head);line-height:1.1}
+.q-where{display:flex;align-items:center;gap:.6em;white-space:nowrap}.q-where button{font-size:max(16px,.5em);min-height:44px;padding:.4em .8em;border:2px solid #fff;border-radius:10px;color:#fff;font-family:var(--head);line-height:1.1}
 .q-timer{display:flex;background:var(--rule);height:clamp(48px,5vh,60px)}.q-timer>div{position:relative;flex:1}.q-timer button{flex:none;min-width:8.2em;background:var(--ink);color:#fff;font:400 clamp(18px,1.4vw,26px)/1 var(--head)}.q-timer i{display:block;height:100%;background:var(--mark)}.q-timer span{position:absolute;inset:0;text-align:center;display:grid;place-items:center;font:400 clamp(22px,1.7vw,32px)/1 var(--head)}
 .quiz .q-tag{font-size:clamp(18px,1.4vw,28px)}
 .quiz .q-text{font-size:clamp(30px,min(3.7vw,6.6vh),74px);line-height:1.32}

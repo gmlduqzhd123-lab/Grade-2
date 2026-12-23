@@ -26,7 +26,7 @@ const REWARDS=[
   {id:'share',kind:'good',icon:'🎁',name:'모두에게 선물',desc:'모든 팀이 10점씩 받아요. 사이좋게!',w:4},
   {id:'bomb',kind:'good',strong:true,icon:'💣',name:'폭탄',desc:'고른 칸과 위·아래·왼쪽·오른쪽의 다른 팀 칸을 빈 땅으로 만들어요.',w:3},
   {id:'scoreSwap',kind:'good',strong:true,icon:'🔀',name:'점수 바꾸기',desc:'다른 팀 하나와 지금 점수를 통째로 바꿔요.',w:2},
-  {id:'comeback',kind:'good',icon:'🚀',name:'역전 카드',desc:'1위와 벌어진 점수의 절반을 받아요. (10점~50점)',w:0},
+  {id:'comeback',kind:'good',icon:'🚀',name:'역전 카드',desc:'1위와 벌어진 점수의 절반을 받아요. <no-br>(10점~50점)</no-br>',w:0},
   {id:'none',kind:'bad',icon:'💨',name:'꽝!',desc:'아무 일도 일어나지 않아요. 다음 기회에!',w:6},
   {id:'minus10',kind:'bad',icon:'📉',name:'점수 −10',desc:'보너스 점수 10점을 잃어요.',w:5},
   {id:'quake',kind:'bad',icon:'🌋',name:'지진',desc:'방금 얻은 칸을 뺀 우리 칸 중 하나가 빈 땅이 돼요.',w:3},
@@ -273,8 +273,8 @@ function openAsk(){
     <div class="q-head"><span id="q-who"></span><span class="q-where">${bonus?`보너스 문제 +${TILE}점`:`${A.i+1}번 칸<button id="q-cancel">선생님 취소</button>`}</span></div>
     ${total?'<div class="q-timer"><div><i></i><span></span></div><button id="q-time"></button></div>':''}
     <div class="q-body"><div class="q-tag">${G2.topicTag(topic)} <span>${topic.name}</span></div>
-    <h2 class="q-text">${esc(q.q)}</h2>
-    <div class="q-opts">${A.opts.map((o,k)=>`<button class="q-opt" data-k="${k}"><i>${k+1}</i><span>${esc(o)}</span></button>`).join('')}</div>
+    <h2 class="q-text">${G2.text(q.q)}</h2>
+    <div class="q-opts">${A.opts.map((o,k)=>`<button class="q-opt" data-k="${k}"><i>${k+1}</i><span>${G2.text(o)}</span></button>`).join('')}</div>
     <div id="q-after" aria-live="polite"></div></div>`,'quiz');
   const after=$('#q-after',box),opts=$$('.q-opt',box);
   const showTimer=()=>{
@@ -324,7 +324,7 @@ function openAsk(){
     S.phase=`answer:${A.i}:${ok?1:0}`;S.ask=null;save();
     const cancel=$('#q-cancel',box);if(cancel)cancel.hidden=true;if(total)$('#q-time',box).hidden=true;
     opts.forEach((x,k)=>{x.disabled=true;x.classList.remove('pick');x.classList.toggle('right',A.opts[k]===q.a);x.classList.toggle('wrong',A.out.includes(k))});
-    after.innerHTML=`<div class="note ${ok||helper?'ok':'no'}"><p><b>${ok?'정답이에요!':helper?`${esc(helper.name)} 도전 성공! +${CHANCE}점`:`정답은 ‘${esc(q.a)}’`}</b>${esc(q.note)}</p><button class="btn mark" id="q-next">${ok&&!bonus&&S.opt.rewards?'보상 카드 고르기':'계속하기'}</button></div>`;
+    after.innerHTML=`<div class="note ${ok||helper?'ok':'no'}"><p><b>${ok?'정답이에요!':helper?`${esc(helper.name)} 도전 성공! +${CHANCE}점`:G2.text(`정답은 ‘${q.a}’`)}</b>${G2.text(q.note)}</p><button class="btn mark" id="q-next">${ok&&!bonus&&S.opt.rewards?'보상 카드 고르기':'계속하기'}</button></div>`;
     after.scrollIntoView({block:'nearest'});
     const next=$('#q-next',after);G2.focus(next);next.onclick=()=>{next.onclick=null;G2.closeModal();answered(A.i,ok)};
   }
@@ -510,16 +510,16 @@ G2.screens.result={
     el.innerHTML=G2.bar('게임 결과','bingo')+`
       <div class="podium">${order.map(k=>{const t=S.teams[k];return `<div class="pod r${rank(k)}" style="--c:${t.color}"><span class="ava">${t.emoji}</span><b>${esc(t.name)}</b><span class="pts">${sc[k]}점</span><span class="rk">${rank(k)}위</span><small>땅 ${tiles(k)}칸 · 빙고 ${bingos(k)}줄 · 보너스 ${t.bonus<0?'−':''}${Math.abs(t.bonus)}점</small></div>`}).join('')}</div>
       <div class="row"><button class="btn mark" id="r-again">같은 설정으로 다시</button>${missed.length?'<button class="btn" id="r-qr">틀린 문제 QR</button>':''}<button class="btn" data-go="game">빙고판 보기</button></div>
-      <section class="review"><h2>${missed.length?`다시 볼 문제 ${missed.length}개`:'틀린 문제가 없어요. 모두 대단해요!'}</h2>${missed.length?`<p>정답 칸을 누르면 답과 해설이 나와요.</p><ul>${missed.map(({q,no})=>`<li><div><span class="q-tag">${G2.topicTag(G2.topic(q.topic))} <span>${G2.topic(q.topic).name}</span>${no>1?` <span>${no}번 틀림</span>`:''}</span><p>${esc(q.q)}</p></div><button class="reveal" data-q="${q.id}">정답 보기</button></li>`).join('')}</ul>`:''}</section>`;
+      <section class="review"><h2>${missed.length?`다시 볼 문제 ${missed.length}개`:'틀린 문제가 없어요. 모두 대단해요!'}</h2>${missed.length?`<p>정답 칸을 누르면 답과 해설이 나와요.</p><ul>${missed.map(({q,no})=>`<li><div><span class="q-tag">${G2.topicTag(G2.topic(q.topic))} <span>${G2.topic(q.topic).name}</span>${no>1?` <span>${no}번 틀림</span>`:''}</span><p>${G2.text(q.q)}</p></div><button class="reveal" data-q="${q.id}">정답 보기</button></li>`).join('')}</ul>`:''}</section>`;
     const send=missed.slice(0,10).map(m=>m.q); // QR 하나에 10문제까지 들어가요. 많이 틀린 문제부터 담아요
     if(send.length)$('#r-qr').onclick=()=>G2.showQr('again/'+send.map(G2.code).join(''),'태블릿으로 찍어요',`빙고에서 틀린 ${send.length}문제를 다시 풀어요`);
     $('#r-again').onclick=()=>{setup.opt={...S.opt};newGame()};
-    $('.review').onclick=e=>{const b=e.target.closest('[data-q]');if(!b||b.classList.contains('on'))return;const q=G2.question(b.dataset.q);b.classList.add('on');b.innerHTML=`<b>${esc(q.a)}</b><small>${esc(q.note)}</small>`;sfx('flip')};
+    $('.review').onclick=e=>{const b=e.target.closest('[data-q]');if(!b||b.classList.contains('on'))return;const q=G2.question(b.dataset.q);b.classList.add('on');b.innerHTML=`<b>${G2.text(q.a)}</b><small>${G2.text(q.note)}</small>`;sfx('flip')};
     G2.confetti(120);
   }
 };
 function howto(){
-  const box=G2.openModal(`<h2>게임 방법</h2><ol class="how">
+  const box=G2.openModal(G2.keep(`<h2>게임 방법</h2><ol class="how">
     <li>모둠 차례가 되면 5×5 빙고판에서 칸을 하나 골라 문제를 풀어요.</li>
     <li>칸을 고르면 그 문제를 꼭 풀어요. 보기를 고르고 ‘정답 확인’을 눌러요.</li>
     <li>맞히면 우리 땅이 되고 보상 카드를 한 장 골라요. 틀리면 다른 모둠이 한 번 도전할 수 있고, 맞힌 모둠은 ${CHANCE}점을 받아요. 그 칸에는 새 문제가 들어가요.</li>
@@ -527,7 +527,7 @@ function howto(){
     <li>모든 모둠이 똑같은 횟수만큼 도전하면 게임이 끝나요.</li></ol>
     <h3>카드</h3><div class="rw">${REWARDS.filter(r=>(!r.strong||setup.opt.strong)&&(r.kind==='good'||setup.opt.penalties)&&(r.id!=='comeback'||setup.opt.comeback)).map(r=>`<div class="${r.kind}"><span>${r.icon}</span><p><b>${r.name}</b>${r.desc}</p></div>`).join('')}</div>
     <h3>선생님께</h3><p>점수판의 −10, +10으로 점수를 고치고, ‘되돌리기’로 한 단계씩 돌아갈 수 있어요. 문제를 잘못 열었을 때는 문제 창 위의 ‘선생님 취소’를 눌러요. 학생 손이 위쪽 칸에 닿지 않으면 ‘더 보기’에서 ‘키 낮춤’을 켜요. 게임은 자동으로 저장돼요. 게임이 끝나면 ‘틀린 문제 QR’로 학생 태블릿에 문제를 보낼 수 있어요.</p>
-    <div class="row"><button class="btn mark" id="m-close">닫기</button></div>`);
+    <div class="row"><button class="btn mark" id="m-close">닫기</button></div>`));
   $('#m-close',box).onclick=G2.closeModal;
 }
 })();

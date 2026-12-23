@@ -108,8 +108,8 @@
     $('#quiz').innerHTML=`
       <div class="steps" role="img" aria-label="${run.qs.length}문제 중 ${run.i+1}번째">${run.qs.map((x,i)=>`<i class="${i<run.i?(run.missed.includes(x)?'no':'ok'):i===run.i?'now':''}"></i>`).join('')}</div>
       <div class="q-top"><div class="q-tag">${G2.topicTag(t)} <span>${t.name}</span></div><div class="q-help">${opts.length>2?'<button class="btn small" id="q-hint">💡 힌트</button>':''}${G2.canSay()?'<button class="btn small" id="q-say">🔊 읽어 주기</button>':''}</div></div>
-      <h2 class="q-text">${esc(q.q)}</h2>
-      <div class="q-opts">${opts.map((o,k)=>`<button class="q-opt" data-k="${k}"><i>${k+1}</i><span>${esc(o)}</span></button>`).join('')}</div>
+      <h2 class="q-text">${G2.text(q.q)}</h2>
+      <div class="q-opts">${opts.map((o,k)=>`<button class="q-opt" data-k="${k}"><i>${k+1}</i><span>${G2.text(o)}</span></button>`).join('')}</div>
       <div id="q-after" aria-live="polite"></div>`;
     G2.focus($('.q-text'));
     /* 힌트: 누를 때마다 틀린 보기를 하나씩 지우고, 두 개는 남겨요 */
@@ -133,7 +133,7 @@
       G2.sfx(ok?'correct':'wrong');
       G2.$$('#quiz .q-opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.k]===q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
       const last=run.i===run.qs.length-1;
-      $('#q-after').innerHTML=`<div class="note ${ok?'ok':'no'}"><p><b>${ok?'정답이에요!':`정답은 ‘${esc(q.a)}’`}</b>${esc(q.note)}</p><button class="btn mark" id="q-next">${last?'결과 보기':'다음 문제 ▶'}</button></div>`;
+      $('#q-after').innerHTML=`<div class="note ${ok?'ok':'no'}"><p><b>${ok?'정답이에요!':G2.text(`정답은 ‘${q.a}’`)}</b>${G2.text(q.note)}</p><button class="btn mark" id="q-next">${last?'결과 보기':'다음 문제 ▶'}</button></div>`;
       const next=$('#q-next');G2.focus(next);
       next.onclick=()=>{next.onclick=null;G2.hush();run.i++;last?result():question();window.scrollTo(0,0)};
       $('#q-after').scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -147,7 +147,7 @@
       <div class="result"><div class="owl">${G2.pic.owl}</div><h2>${n}문제 중 <em>${ok}문제</em>를 맞혔어요!</h2>
       <p>${missed.length?'틀린 문제는 다시 보면 더 오래 기억해요.':'모두 맞혔어요. 정말 멋져요!'}</p>
       <div class="row">${missed.length?'<button class="btn mark" id="r-wrong">틀린 문제 다시 풀기</button>':''}<button class="btn" data-go="${group?'map':'me'}">${group?'배움 지도로':'다른 문제 고르기'}</button></div></div>${stamp?`<div class="got"><h2>오늘 도장을 받았어요!</h2>${week()}</div>`:''}
-      ${missed.length?`<ul class="missed">${missed.map(q=>`<li><span>${esc(q.q)}</span><b>${esc(q.a)}</b><small>${esc(q.note)}</small></li>`).join('')}</ul>`:''}`;
+      ${missed.length?`<ul class="missed">${missed.map(q=>`<li><span>${G2.text(q.q)}</span><b>${G2.text(q.a)}</b><small>${G2.text(q.note)}</small></li>`).join('')}</ul>`:''}`;
     if(missed.length)$('#r-wrong').onclick=()=>start('틀린 문제 다시 풀기',G2.shuffle([...missed]),group?'class':'free');
     G2.focus($('.result h2'));
     if(!missed.length){G2.confetti();G2.sfx('fanfare')}

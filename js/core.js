@@ -5,6 +5,9 @@ const G2={screens:Object.create(null)};
 G2.$=(s,root=document)=>root.querySelector(s);
 G2.$$=(s,root=document)=>[...root.querySelectorAll(s)];
 G2.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ‘옥수수밭’을, 당나귀」에서, 없다[업따]처럼 따옴표나 괄호에 붙은 말이 줄 끝에서 떨어지지 않게 묶어요 */
+G2.keep=html=>html.replace(/[^\s;>]?[’”」』\])□]+[가-힣]|[가-힣][[(‘“「『][^\s&<]|[가-힣][~·]\S/g,m=>`<no-br>${m}</no-br>`);
+G2.text=s=>G2.keep(G2.esc(s));
 G2.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 G2.pick=a=>a[Math.random()*a.length|0];
 G2.isObj=v=>typeof v==='object'&&v!==null&&!Array.isArray(v);
@@ -98,7 +101,7 @@ G2.closeAsk=()=>{if(askDone)askDone(false)};
 G2.ask=(msg,yes='네',no='아니요')=>new Promise(res=>{
   G2.closeAsk();
   const el=G2.$('#ask'),back=mark();el.hidden=false;
-  el.innerHTML=`<div class="box narrow" role="alertdialog" aria-modal="true" aria-labelledby="ask-msg"><p class="ask-msg" id="ask-msg">${G2.esc(msg)}</p><div class="row"><button class="btn" data-a="0">${no}</button><button class="btn mark" data-a="1">${yes}</button></div></div>`;
+  el.innerHTML=`<div class="box narrow" role="alertdialog" aria-modal="true" aria-labelledby="ask-msg"><p class="ask-msg" id="ask-msg">${G2.text(msg)}</p><div class="row"><button class="btn" data-a="0">${no}</button><button class="btn mark" data-a="1">${yes}</button></div></div>`;
   layers();G2.focus(G2.$('[data-a="0"]',el));
   askDone=v=>{askDone=null;el.hidden=true;el.innerHTML='';layers();goBack(back);res(v)};
   el.onclick=e=>{const b=e.target.closest('[data-a]');if(b)askDone(b.dataset.a==='1')};

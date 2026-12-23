@@ -11,13 +11,13 @@ G2.showQr=(hash,title,text='')=>{
 };
 G2.sendTopic=id=>G2.showQr('topic/'+id,'태블릿으로 찍어요',`‘${G2.topic(id).name}’ 문제를 풀어요`);
 function guide(){
-  const box=G2.openModal(`<h2>사용 방법</h2><ol class="how">
+  const box=G2.openModal(G2.keep(`<h2>사용 방법</h2><ol class="how">
     <li><b>다 함께</b> 전자칠판에서 활동을 하나 골라요.</li>
     <li><b>나 혼자</b> ‘학생 접속 QR’을 태블릿으로 찍고 ‘오늘의 10문제’를 풀어요.</li>
     <li><b>다시 풀기</b> 빙고에서 틀린 문제나 배움 지도의 주제를 QR로 태블릿에 보내요.</li></ol>
     <h3>40분 수업에 쓴다면</h3><ul class="plan"><li><b>도입 5분</b>그림 퀴즈 3~4장</li><li><b>시범 5분</b>배움 지도에서 한 주제 함께 풀기</li><li><b>활동 25분</b>빙고 땅따먹기 (수업 시간 20분)</li><li><b>정리 5분</b>틀린 문제 QR로 혼자 풀기</li></ul>
     <h3>기록은 어디에 남나요?</h3><p>푼 기록과 도장은 그 기기의 브라우저에만 남아요. 다른 기기에서는 보이지 않고, 이름은 묻지 않아요. 태블릿을 함께 쓰면 ‘다음 친구에게’를 눌러 기록을 지우고 넘겨요.</p>
-    <div class="row"><button class="btn mark" id="m-close">닫기</button></div>`);
+    <div class="row"><button class="btn mark" id="m-close">닫기</button></div>`));
   G2.$('#m-close',box).onclick=G2.closeModal;
 }
 G2.screens['']={

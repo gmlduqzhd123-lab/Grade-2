@@ -15,6 +15,7 @@ body{min-height:100dvh;color:var(--ink);font:400 18px/1.55 var(--body);word-brea
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;background:none;border:0}
 button:disabled{cursor:default}
+no-br{white-space:nowrap}
 h1,h2,h3,b{font-family:var(--head);font-weight:400;line-height:1.25}
 :focus-visible{outline:4px solid #8A56C2;outline-offset:3px}[tabindex="-1"]:focus{outline:0}
 .hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -198,3 +199,10 @@ svg{display:block;max-width:100%}
 .ys-foot{text-align:center;font-size:16px;color:var(--sub);margin-top:calc(4px - var(--gap))}
 .ys-foot a{color:var(--ink);font-weight:700;text-underline-offset:3px;display:inline-block;padding:6px 0}
 @media (max-width:600px){.ys-wide{display:none}.home>.ys-top .btn{padding:6px 14px}}
+
+/* 휴대전화: 마지막 줄에 짧은 말만 남지 않게 줄 길이를 고르게 나눠요 */
+@media (max-width:600px){
+  body{text-wrap:pretty}
+  .q-top{flex-wrap:wrap}.q-top .q-tag,.q-top .q-help{flex-wrap:nowrap;white-space:nowrap}.q-top .q-help{margin-left:auto}
+  h1,h2,h3,b,small,li,.hello p,.act span,.q-text,.q-opt span,.note p,.missed span,.review p,.info,.tip,.topic .l,.topic-pop p,.answer p,.b-m,.box p{text-wrap:balance}
+}

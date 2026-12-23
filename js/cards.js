@@ -11,7 +11,7 @@
     if(newPic)$('#pic').innerHTML=c.pic;
     $('#picnum').textContent=`${cur+1} / ${list.length}`;
     $('#reveal').innerHTML=answer
-      ?`<div class="answer ${c.subj}"><span class="tag ${c.subj}">${s.name} ${c.sem}</span><b>${c.word}</b><p>${c.note}</p></div>`
+      ?`<div class="answer ${c.subj}"><span class="tag ${c.subj}">${s.name} ${c.sem}</span><b>${c.word}</b><p>${G2.keep(c.note)}</p></div>`
       :hint?`<div class="hint"><span class="tag ${c.subj}">${s.name} ${c.sem}</span><div class="cells big">${boxes(c.word)}</div></div>`:'';
     $('#b-hint').textContent=hint?'힌트 닫기':'💡 힌트';$('#b-hint').disabled=answer;
     $('#b-ans').textContent=answer?'정답 가리기':'정답 보기';

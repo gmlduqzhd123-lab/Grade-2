@@ -29,7 +29,7 @@
   function paint(){
     const items=scope(),opened=items.filter(t=>open.has(t.id)).length;
     $('#map-body').innerHTML=mode==='mind'?`<div class="mind">${mind()}</div>`
-      :`<div class="topics n${items.length} ${subj}">${items.map(t=>{const o=open.has(t.id);const e=`<span class="e" aria-hidden="true">${t.icon}</span>`;return o?`<div class="topic open">${e}<b>${t.name}</b><span class="l">${t.learn}</span><button class="btn small" data-solve="${t.id}" aria-label="${t.name} 문제 풀기">문제 풀기</button></div>`:`<button class="topic" data-id="${t.id}">${e}<span class="h">${t.hint}</span><span class="q">?</span></button>`}).join('')}</div>`;
+      :`<div class="topics n${items.length} ${subj}">${items.map(t=>{const o=open.has(t.id);const e=`<span class="e" aria-hidden="true">${t.icon}</span>`;return o?`<div class="topic open">${e}<b>${t.name}</b><span class="l">${G2.keep(t.learn)}</span><button class="btn small" data-solve="${t.id}" aria-label="${t.name} 문제 풀기">문제 풀기</button></div>`:`<button class="topic" data-id="${t.id}">${e}<span class="h">${t.hint}</span><span class="q">?</span></button>`}).join('')}</div>`;
     fit();
     $('#map-count').textContent=`${open.size} / ${G2.topics.length}`;
     $('#m-open').disabled=opened===items.length;$('#m-cover').disabled=!opened;
@@ -55,7 +55,7 @@
         const s=e.target.closest('[data-solve]');if(s){G2.sfx('click');G2.solveTopic(s.dataset.solve);return}
         const b=e.target.closest('[data-id]');if(!b)return;
         if(!open.has(b.dataset.id)){G2.sfx('good');change(()=>open.add(b.dataset.id));G2.focus($(`[data-solve="${b.dataset.id}"]`));return}
-        const t=G2.topic(b.dataset.id),box=G2.openModal(`<div class="topic-pop ${t.subj}"><span class="e">${t.icon}</span><h2>${t.name}</h2><p>${t.learn}</p></div><div class="row"><button class="btn" id="m-close">닫기</button><button class="btn" id="m-send">태블릿으로 보내기</button><button class="btn mark" id="m-solve">문제 풀기</button></div>`,'center');
+        const t=G2.topic(b.dataset.id),box=G2.openModal(`<div class="topic-pop ${t.subj}"><span class="e">${t.icon}</span><h2>${t.name}</h2><p>${G2.keep(t.learn)}</p></div><div class="row"><button class="btn" id="m-close">닫기</button><button class="btn" id="m-send">태블릿으로 보내기</button><button class="btn mark" id="m-solve">문제 풀기</button></div>`,'center');
         $('#m-close',box).onclick=G2.closeModal;$('#m-solve',box).onclick=()=>G2.solveTopic(t.id);$('#m-send',box).onclick=()=>G2.sendTopic(t.id);
       };
       $('#m-open').onclick=()=>change(()=>scope().forEach(t=>open.add(t.id)));
