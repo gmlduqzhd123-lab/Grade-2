@@ -15,6 +15,7 @@ function guide(){
     <li><b>학년</b> 첫 화면에서 학년을 골라요. 고른 학년은 이 기기에 기억돼요.</li>
     <li><b>다 함께</b> 전자칠판에서 활동을 하나 골라요.</li>
     <li><b>나 혼자</b> ‘학생 접속 QR’을 태블릿으로 찍고 ‘오늘의 문제’를 풀어요. 1학년은 5문제, 2학년은 10문제예요.</li>
+    <li><b>손으로 해 보기</b> 1학년을 고르면 ‘글자 만들기’와 ‘수 가르기와 모으기’도 나와요. ‘태블릿으로 보내기’ QR로 학생도 함께 해요.</li>
     <li><b>다시 풀기</b> 빙고에서 틀린 문제나 배움 지도의 주제를 QR로 태블릿에 보내요.</li></ol>
     <h3>40분 수업에 쓴다면</h3><ul class="plan"><li><b>도입 5분</b>그림 퀴즈 3~4장</li><li><b>시범 5분</b>배움 지도에서 한 주제 함께 풀기</li><li><b>활동 25분</b>빙고 땅따먹기 (수업 시간 20분)</li><li><b>정리 5분</b>틀린 문제 QR로 혼자 풀기</li></ul>
     <h3>기록은 어디에 남나요?</h3><p>푼 기록과 도장은 그 기기의 브라우저에만 남아요. 다른 기기에서는 보이지 않고, 이름은 묻지 않아요. 태블릿을 함께 쓰면 ‘다음 친구에게’를 눌러 기록을 지우고 넘겨요.</p>
@@ -38,6 +39,7 @@ G2.screens['']={
             <button class="act" data-go="map"><span class="act-pic">🗺️</span><b>배움 지도</b><span><span id="n-topics"></span>가지 배움을 하나씩 열어요</span></button>
             <button class="act" data-go="bingo"><span class="act-pic">🚩</span><b>빙고 땅따먹기</b><span>모둠끼리 문제를 풀고 땅을 차지해요</span></button>
           </div>
+          <div class="plays" id="plays">${G2.playBtns()}</div>
         </section>
         <section class="way alone">
           <h2>나 혼자 <small>내 태블릿</small></h2>
@@ -46,7 +48,7 @@ G2.screens['']={
         </section>
       </div>
       <p class="ys-foot"><span class="ys-with">김성환 선생님과 함께 제작했습니다.</span> © 2026 엽쌤. All rights reserved. <span class="ys-dot">·</span> <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a></p>`;
-    const draw=()=>{G2.pressed('#grade',{grade:G2.grade});G2.$('#n-topics').textContent=G2.myTopics().length;G2.$('#n-daily').textContent=G2.daily()};draw();
+    const draw=()=>{G2.pressed('#grade',{grade:G2.grade});G2.$('#n-topics').textContent=G2.myTopics().length;G2.$('#n-daily').textContent=G2.daily();G2.$('#plays').hidden=!G2.canPlay()};draw();
     G2.$('#grade').onclick=e=>{const b=e.target.closest('[data-k]');if(b){G2.sfx('click');G2.setGrade(b.dataset.v);draw()}};
     G2.$('#guide').onclick=guide;
     /* 학생 태블릿도 같은 학년으로 열려요 */

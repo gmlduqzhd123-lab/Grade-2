@@ -91,6 +91,7 @@
           <button class="big-act" id="me-wrong" ${wrong?'':'disabled'}><span class="act-pic">🔁</span><span><b>틀린 문제 다시 풀기</b><small>${wrong?`${wrong}문제가 기다려요`:'지금은 틀린 문제가 없어요'}</small></span></button>
         </div>
         ${week()}
+        ${G2.canPlay()?`<div class="plays">${G2.playBtns()}</div>`:''}
         <div class="me-head"><h2>주제 골라 풀기</h2><div class="filter" id="me-filter">${G2.viewSeg()}${G2.semSeg}${G2.subjSeg()}</div></div>
         <div class="units" id="me-topics"></div>
         <footer class="me-foot"><span>${G2.gradeName()||'전체'} ${mine.length}문제 중 <b>${done}문제</b>를 맞혔어요</span><button class="btn small" id="me-manage">기록 관리</button></footer>`;
