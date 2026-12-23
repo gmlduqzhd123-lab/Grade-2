@@ -57,7 +57,7 @@ const HELP=`
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],zz=ms=>new Promise(r=>setTimeout(r,ms));
   const till=async(s,ms=6000)=>{for(const end=Date.now()+ms;Date.now()<end;await zz(15)){const e=typeof s==='function'?s():$(s);if(e)return e}throw Error('기다려도 없음: '+s+' '+location.hash)};
   const go=async(h,s)=>{G2.go(h);await zz(20);return till(s)};
-  const now=()=>G2.questions.find(q=>q.q===$('.q-text').textContent),opt=ok=>$$('.q-opt:not(:disabled)').find(b=>(b.querySelector('span').textContent===now().a)===ok);
+  const now=()=>{const seen=$$('.q-opt span').map(e=>e.textContent);return G2.questions.find(q=>q.q===$('.q-text').textContent&&q.opts.length===seen.length&&q.opts.every(o=>seen.includes(o)))},opt=ok=>$$('.q-opt:not(:disabled)').find(b=>(b.querySelector('span').textContent===now().a)===ok);
   const get=k=>JSON.parse(localStorage.getItem('g2_'+k)),put=(k,v)=>localStorage.setItem('g2_'+k,JSON.stringify(v));
   const solve=async ok=>{(await till('.q-opt:not(:disabled)'));opt(ok).click();(await till('#q-next')).click();await zz(5)};
   const yes=async()=>(await till('#ask [data-a="1"]')).click(),who=()=>{const a=document.activeElement;return a.id||a.className||a.tagName};
@@ -75,17 +75,19 @@ const FAKE1=(()=>{
   text+='\n28 + 19는 얼마일까요? | 47 | 37 => 글이 같은 문제예요.';
   return 'G2.GRADE1='+JSON.stringify({topics,questions:text});
 })();
+/* 1학년이 비어 있을 때 */
+const EMPTY1='G2.GRADE1='+JSON.stringify({topics:{1:{kor:[],math:[],int:[]},2:{kor:[],math:[],int:[]}},questions:''});
 
 const TESTS={
   async '학년 고르기'(P,is,{context,browser:b}){
-    await P.open();
-    if(await P.run("return !G2.canGrade('1')"))is('1학년 문제가 없으면 2학년으로 열리고 1학년은 고를 수 없다',await P.run("return !$('#modal:not([hidden])')&&$('[data-v=\"1\"]').disabled&&$('[data-v=all]').disabled&&$('[data-v=\"2\"]').classList.contains('on')&&$('#n-topics').textContent==='36'&&$('h1').getAttribute('aria-label')==='1~2학년 복습'&&document.title==='1~2학년 복습'"));
+    const none=await serve({v:'ok',grade1:EMPTY1}),E=await b.page(await context(),none.url);await E.open();
+    is('1학년 문제가 없으면 2학년으로 열리고 1학년은 고를 수 없다',await E.run("return !$('#modal:not([hidden])')&&$('[data-v=\"1\"]').disabled&&$('[data-v=all]').disabled&&$('[data-v=\"2\"]').classList.contains('on')&&$('#n-topics').textContent==='36'&&$('h1').getAttribute('aria-label')==='1~2학년 복습'&&document.title==='1~2학년 복습'"));
     const s=await serve({v:'ok',grade1:FAKE1}),fresh=async(size)=>b.page(await context(),s.url,size),pick="(await till('#modal [data-grade=\"1\"]')).click();await zz(30);";
     const A=await fresh();await A.open();
     is('처음 온 기기에는 학년부터 물어보고 기억한다',await A.run(pick+"return $('#modal').hidden&&get('grade')==='1'&&$('#grade .on').dataset.v==='1'")&&(await A.reload(),await A.run("return !$('#modal:not([hidden])')&&G2.grade==='1'")));
     is('1학년을 고르면 1학년 문제만 나온다',await A.run("await go('me','#me-today');$('#me-today').click();await till('.q-opt');const all=get('run').ids.every(id=>G2.question(id).grade==='1');await go('me','.unit');return all&&$$('.unit').length===8&&$('.me-foot').textContent.includes('1학년 145문제')"));
     is('글이 같은 문제도 학년마다 기록이 따로다',await A.run("const same=G2.questions.filter(q=>q.q==='28 + 19는 얼마일까요?');return same.length===2&&same[0].id!==same[1].id&&new Set(G2.questions.map(q=>q.id)).size===G2.questions.length"));
-    is('1학년 그림이 없으면 안내가 나온다',await A.run("if(G2.cards.some(c=>c.grade==='1'))return true;await go('cards','.oops');return !$('#b-ans')"));
+    is('1학년 그림이 없으면 안내가 나온다',await A.run("const keep=G2.cards;G2.cards=keep.filter(c=>c.grade!=='1');await go('cards','.oops');const ok=!$('#b-ans');G2.cards=keep;return ok"));
     is('배움 지도도 학년마다 따로 센다',await A.run("await go('map','#m-open');$('[data-v=mind]').click();$('#m-open').click();const one=$('#map-count').textContent==='36 / 36'&&$('.mn.root').textContent.startsWith('1학년')&&$$('.chip').length===36;$('[data-v=card]').click();await go('','#grade');$('#grade [data-v=\"2\"]').click();await go('map','#m-open');return one&&$('#map-count').textContent==='0 / 36'"));
     is('1·2학년을 고르면 한 학년씩 골라 본다',await A.run("await go('','#grade');$('#grade [data-v=all]').click();const n=$('#n-topics').textContent;await go('me','#me-filter');$('[data-k=view][data-v=\"2\"]').click();const two=$('.unit b').textContent==='말차례';$('[data-k=view][data-v=\"1\"]').click();return n==='72'&&two&&$('.unit b').textContent.startsWith('가짜')"));
     is('문제에 학년이 함께 나온다',await A.run("await go('topic/g1-1-math-0','.q-opt');const a=$('.tag').textContent;await go('','#grade');G2.drop('run');await go('topic/1-math-2','.q-opt');return a==='1학년 1학기 수학'&&$('.tag').textContent==='2학년 1학기 수학'"));
@@ -107,7 +109,7 @@ const TESTS={
       for(const [r,sel] of [['','.ways'],['cards','.dots'],['map','#m-open'],['me','#me-today'],['bingo','#b-start']]){await A.run("G2.setGrade('all');await go('"+r+"','"+sel+"')");if(await A.run("return document.documentElement.scrollWidth-document.documentElement.clientWidth")>0)over.push(w+' '+(r||'첫 화면'))}
     }
     is('두 학년이 있어도 옆으로 넘치지 않는다 '+over,!over.length);
-    for(const x of [A,T,Q,O])if(x.log.length)is('콘솔 오류: '+[...new Set(x.log)].join(' / '),false);
+    for(const x of [E,A,T,Q,O])if(x.log.length)is('콘솔 오류: '+[...new Set(x.log)].join(' / '),false);
     await s.stop();
   },
   async '혼자 풀기와 이어 풀기'(P,is){
@@ -175,12 +177,12 @@ const TESTS={
       await P.open(h);await P.run(`await till('${s}');if($('.oops'))throw Error('${h}')`);await P.reload();await P.run(`await till('${s}')`);
     }
     is('모든 주소가 직접 열기와 새로고침에서 열린다',true);
-    is('주제 QR로 그 주제만 푼다',await P.run("for(const t of G2.topics){await go('','.ways');await go('topic/'+t.id,'.q-opt');if($('h1').textContent!==t.name||$$('.steps i').length!==G2.questions.filter(q=>q.topic===t.id).length||now().topic!==t.id)return false}return true"));
+    is('주제 QR로 그 주제만 푼다',await P.run("for(const t of G2.topics){G2.drop('run');G2.go('topic/'+t.id);await till(()=>$('.q-opt')&&$('h1').textContent===t.name&&G2.question(get('run').ids[0]).topic===t.id);await zz(40);if($('h1').textContent!==t.name||$$('.steps i').length!==G2.questions.filter(q=>q.topic===t.id).length)return false}return true"));
     is('풀던 문제가 있으면 QR 문제를 풀지 물어본다',await P.run("await go('me','#me-today');$('#me-today').click();await solve(true);const id=get('run').ids.join();await go('','.ways');G2.go('topic/1-kor-0');(await till('#ask [data-a=\"0\"]')).click();await till('.q-opt');const kept=get('run').ids.join()===id&&get('run').i===1;await go('','.ways');G2.go('topic/1-kor-0');await yes();await till('.q-opt');return kept&&get('run').title==='말차례'"));
     is('인터넷 없이 여는 파일 목록이 실제 파일과 같다',await P.run("const t=await (await fetch('sw.js')).text(),list=t.match(/FILES=\\[(.*?)\\]/)[1].match(/'[^']+'/g).map(x=>x.slice(1,-1)),need=$$('script[src],link[href]').map(e=>e.getAttribute('src')||e.getAttribute('href')).filter(u=>!u.startsWith('http'));return need.every(u=>list.includes(u))&&new Set(list).size===list.length&&(await Promise.all(list.map(u=>fetch(u,{cache:'no-store'})))).every(r=>r.ok)"));
     await P.run("await go('','.ways');$('[data-qr]').click();await till('.yq-qr')");await P.key('Escape');await P.run("$('[data-ys-install]').click();await till('.ysi-card')");await P.key('Escape');
     is('첫 화면의 앱 설치, QR, 사용 방법 창',await P.run("const shut=!$('.yq-back')&&!$('.ysi-back'),img=new Image();img.src='qr.svg';await img.decode();$('#guide').click();const how=!!$('#modal .how');$('#m-close').click();return shut&&how&&!!$('.ys-foot a')&&$('.ys-foot').textContent.includes('김성환 선생님과 함께 제작했습니다')"));
-    is('지도에서 태블릿으로 보내기',await P.run("await go('map','#m-open');$('#m-open').click();$('[data-solve]').click();await till('#q-send');$('#q-send').click();return !!$('#modal .qr')&&$('#modal').textContent.includes('말차례')"));
+    is('지도에서 태블릿으로 보내기',await P.run("await go('map','#m-open');$('#m-open').click();const name=G2.topic($('[data-solve]').dataset.solve).name;$('[data-solve]').click();await till('#q-send');$('#q-send').click();return !!$('#modal .qr')&&$('#modal').textContent.includes(name)"));
     is('안쪽 파일과 단추의 연결이 모두 맞다',await P.run("const files=[...new Set($$('script[src],link[href]').map(e=>e.src||e.href).filter(u=>u.startsWith(location.origin)))];for(const u of [...files,location.origin+'/Grade-2/sw.js',...(await (await fetch('manifest.webmanifest')).json()).icons.map(i=>new URL(i.src,location.href).href),location.origin+'/Grade-2/og-image.jpg',location.origin+'/Grade-2/qr.svg'])if(!(await fetch(u)).ok)throw Error(u);G2.closeModal();for(const h of ['','cards','map','me','bingo']){G2.go(h);await zz(60);for(const b of $$('[data-go]'))if(!(b.dataset.go in G2.screens))throw Error(b.dataset.go)}return files.every(u=>u.includes('/Grade-2/'))"));
   },
   async '키보드로 쓰기'(P,is){
@@ -253,8 +255,8 @@ const TESTS={
       if(m){const b=$('#q-next')||$('#c-ok')||$('#modal [data-t]')||$('#q-pass');if(b){b.click();continue}const c=$('.rcard:not(:disabled)');if(c){c.click();continue}
         if($('#q-ok')){opt(Math.random()<.7)?.click();$('#q-ok').click();n++}continue}
       const t=$('.tile.target')||$('.tile.closed');if(t)t.click()}
-      const s=G();return {over:s.over,open:s.tiles.filter(t=>t.open).length,round:s.round,sum:$$('.pts').map(x=>parseInt(x.textContent)),calc:s.teams.map((t,k)=>t.bonus+s.tiles.reduce((a,x)=>a+(x.owner===k?10*(x.gold?2:1):0),0)+s.lines.filter(o=>o===k).length*30).sort((a,b)=>b-a)}`);
-    is('끝까지 진행되고 점수 계산이 맞다',g.over&&g.sum.join()===g.calc.join());
+      await till(".pts");const s=G();return {over:s.over,open:s.tiles.filter(t=>t.open).length,round:s.round,sum:$$('.pts').map(x=>parseInt(x.textContent)),calc:s.teams.map((t,k)=>t.bonus+s.tiles.reduce((a,x)=>a+(x.owner===k?10*(x.gold?2:1):0),0)+s.lines.filter(o=>o===k).length*30).sort((a,b)=>b-a)}`);
+    is('끝까지 진행되고 점수 계산이 맞다'+(g.over&&g.sum.join()===g.calc.join()?'':' '+JSON.stringify(g)),g.over&&g.sum.join()===g.calc.join());
     is('결과에서 틀린 문제 QR과 다시 하기',await P.run("const qr=$('#r-qr');if(qr){qr.click();if(!$('#modal .qr'))return false;G2.closeModal()}$('#r-again').click();await till('.tile');return G().round===1&&!G().over"));
     is('점수 고치기와 되돌리기',await P.run("await till(()=>$('#announce').hidden);$('[data-adj=\"2\"][data-v=\"10\"]').click();const a=G().teams[2].bonus;$('#g-undo').click();await yes();await zz(30);return a===10&&G().teams[2].bonus===0"));
     is('더 보기 메뉴가 열리고, 밖을 누르면 접힌다',await P.run("$('#g-more').open=true;const w=$('#g-how').getBoundingClientRect().width>0;$('#banner').click();return w&&!$('#g-more').open"));
@@ -291,6 +293,8 @@ const TESTS={
   const one=async name=>{
     const lines=[],ctx=await b.context(),P=await b.page(ctx,site.url);P.url=site.url;
     const is=(what,ok)=>{ok?pass++:fail++;lines.push(`  ${ok?'통과':'실패'}  ${what}`)};
+    /* 처음 온 기기에 뜨는 학년 창은 '학년 고르기'에서 따로 봐요. 나머지는 1·2학년을 고른 기기로 */
+    if(name!=='학년 고르기'){await P.open();await P.run("G2.canGrade('all')&&G2.setGrade('all')")}
     try{await TESTS[name](P,is,{browser:b,context:b.context,more:()=>b.page(ctx,site.url)})}catch(e){is('멈춤: '+e.message,false)}
     if(P.log.length)is('콘솔 오류: '+[...new Set(P.log)].join(' / '),false);
     console.log(name+'\n'+lines.join('\n'));

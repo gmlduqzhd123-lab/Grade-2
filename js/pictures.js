@@ -31,7 +31,23 @@
 
   const clockNums=Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return text(150+105*Math.sin(a),150-105*Math.cos(a)+11,32,i+1)}).join('');
 
+  /* 짧은바늘과 긴바늘이 h시 m분을 가리키는 시계 */
+  const clockAt=(h,m,label)=>svg(300,300,`<circle cx="150" cy="150" r="138" fill="#fff" stroke="${BLUE}" stroke-width="12"/>${clockNums}<path d="M150 150V62" stroke="${BLUE}" stroke-width="9" stroke-linecap="round" transform="rotate(${m*6} 150 150)"/><path d="M150 150V92" stroke="${RED}" stroke-width="13" stroke-linecap="round" transform="rotate(${h*30+m/2} 150 150)"/><circle cx="150" cy="150" r="10" fill="${INK}"/>`,label);
+  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const dots=(n,x,y,gap,r,c,cols=n)=>Array.from({length:n},(_,i)=>dot(x+(i%cols)*gap,y+(i/cols|0)*gap,r,c)).join('');
+  /* 태극기 괘: 위에서부터 이어진 줄(1)과 끊어진 줄(0) */
+  const gwae=(x,y,turn,lines)=>`<g transform="translate(${x} ${y}) rotate(${turn})">${lines.map((on,i)=>on?`<rect x="-6" y="${i*3-4}" width="12" height="2"/>`:`<rect x="-6" y="${i*3-4}" width="5.5" height="2"/><rect x=".5" y="${i*3-4}" width="5.5" height="2"/>`).join('')}</g>`;
+  const tilt=Math.atan(2/3)*180/Math.PI,far=22*Math.cos(Math.atan(2/3)),high=22*Math.sin(Math.atan(2/3));
+
   G2.pic={
+    /* 1학년 */
+    clock330:clockAt(3,30,'짧은바늘이 3과 4 사이, 긴바늘이 6을 가리키는 시계'),
+    gather:svg(700,430,`<path d="M190 150L320 290M510 150L380 290" stroke="#93A3AF" stroke-width="8"/><rect x="60" y="30" width="260" height="130" rx="24" fill="#FBE3E0" stroke="${RED}" stroke-width="6"/><rect x="380" y="30" width="260" height="130" rx="24" fill="#DCE9F8" stroke="${BLUE}" stroke-width="6"/>${dots(3,125,95,65,24,RED)}${dots(2,478,95,65,24,BLUE)}<rect x="150" y="270" width="400" height="130" rx="24" fill="#fff" stroke="${INK}" stroke-width="6"/>${dots(3,220,335,65,24,RED)}${dots(2,415,335,65,24,BLUE)}`,'빨간 점 3개와 파란 점 2개를 모으는 그림'),
+    tens:svg(700,400,`${[60,190].map(x=>`<rect x="${x}" y="30" width="100" height="340" rx="16" fill="#FFF3D1" stroke="#E0A92E" stroke-width="6"/>${dots(10,x+29,72,42,15,'#F2A33A',2).replace(/cy="(\d+)"/g,(_,y)=>`cy="${72+(y-72)/42*64}"`)}`).join('')}${dots(4,410,150,100,30,'#F2A33A',2)}`,'10개씩 묶음 2개와 낱개 4개'),
+    tenFrame:svg(760,360,`${Array.from({length:10},(_,i)=>`<rect x="${30+(i%5)*92}" y="${88+(i/5|0)*92}" width="92" height="92" fill="#fff" stroke="${INK}" stroke-width="5"/>${dot(76+(i%5)*92,134+(i/5|0)*92,31,i<8?RED:BLUE)}`).join('')}${dots(3,555,180,75,31,BLUE)}`,'10칸에 빨간 점 8개와 파란 점 2개, 바깥에 파란 점 3개'),
+    colors:svg(780,150,[0,1,2,3,4,5].map(i=>dot(65+i*108,75,46,i%3?BLUE:RED)).join('')+`<rect x="666" y="25" width="100" height="100" rx="50" fill="#fff" stroke="#93A3AF" stroke-width="5" stroke-dasharray="12 9"/>${text(716,93,52,'?')}`,'빨강, 파랑, 파랑이 되풀이되는 점'),
+    flag:svg(78,54,`<g transform="translate(39 27)"><rect x="-36" y="-24" width="72" height="48" fill="#fff" stroke="#C9D3DB" stroke-width=".6"/><g transform="rotate(${tilt})"><circle r="12" fill="#CD2E3A"/><path d="M-12 0A6 6 0 0 0 0 0A6 6 0 0 1 12 0A12 12 0 0 1 -12 0Z" fill="#0047A0"/></g>${gwae(-far,-high,tilt-90,[1,1,1])}${gwae(far,high,tilt-90,[0,0,0])}${gwae(far,-high,90-tilt,[0,1,0])}${gwae(-far,high,90-tilt,[1,0,1])}</g>`,'태극기'),
+    /* 2학년 */
     owl:svg(200,204,owl,'학사모를 쓴 부엉이'),
     penguins:svg(800,500,`<rect width="800" height="500" rx="24" fill="#DCEBFA"/><path d="M20 440Q40 330 90 322H400Q440 330 452 440Z" fill="#fff"/><path d="M500 440Q514 362 550 356H730Q768 364 780 440Z" fill="#fff"/><path d="M0 430q50-22 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V476q0 24-24 24H24q-24 0-24-24z" fill="#7FB2E5"/>${group(84,230,6,12)}${group(580,300,3,6)}${sign(236,46,'펭이 마을','54마리')}${sign(640,110,'이웃 마을','26마리')}${text(400,482,34,'54 − 26 = ?','#fff')}`,'펭이 마을 펭귄 54마리와 이웃 마을 펭귄 26마리'),
     umbrellas:svg(800,440,`<rect width="800" height="440" rx="24" fill="#EAF2F8"/>${Array.from({length:22},(_,i)=>`<path d="M${(i*137)%780+10} ${(i*61)%330+10}l-7 20" stroke="#A9C7DC" stroke-width="5" stroke-linecap="round"/>`).join('')}${at(215,205,1,umbrella('#FFD84D','#D9A400'))}${at(585,205,1,umbrella('#F49AB5','#C9527A',flower(-62,-46)+flower(4,-78)+flower(62,-44)+flower(0,-32)))}<text x="215" y="412" font-family="Jua, sans-serif" font-size="46" text-anchor="middle" fill="${INK}"><tspan fill="${RED}">노란</tspan> 우산</text><text x="585" y="412" font-family="Jua, sans-serif" font-size="46" text-anchor="middle" fill="${INK}"><tspan fill="${RED}">예쁜</tspan> 우산</text>`,'노란 우산과 꽃무늬가 있는 예쁜 우산'),

@@ -6,7 +6,7 @@ G2.$=(s,root=document)=>root.querySelector(s);
 G2.$$=(s,root=document)=>[...root.querySelectorAll(s)];
 G2.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ‘옥수수밭’을, 당나귀」에서, 없다[업따]처럼 따옴표나 괄호에 붙은 말이 줄 끝에서 떨어지지 않게 묶어요 */
-G2.keep=html=>html.replace(/[^\s;>]?[’”」』\])□]+[가-힣]|[가-힣][[(‘“「『][^\s&<]|[가-힣][~·]\S/g,m=>`<no-br>${m}</no-br>`);
+G2.keep=html=>html.replace(/[가-힣]\(\u2003+\)(?:[’”」』]+[가-힣])?|[^\s;>]?[’”」』\])□]+[가-힣]|[가-힣][[(‘“「『][^\s&<]|[가-힣][~·]\S/g,m=>`<no-br>${m}</no-br>`);
 G2.text=s=>G2.keep(G2.esc(s));
 G2.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 G2.pick=a=>a[Math.random()*a.length|0];
