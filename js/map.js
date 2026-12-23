@@ -20,7 +20,7 @@
         const at=p.sem[s],items=all().filter(t=>t.sem===s&&t.subj===k),rows=Math.ceil(items.length/2);
         const w=CW*2+GAP+PAD*2,h=rows*CH+(rows-1)*GAP+PAD*2,x=p.side<0?at[0]-64-w:at[0]+64,y=at[1]-h/2;
         lines+=`<path class="${k}" d="${curve(p.at,at)}M${at[0]} ${at[1]}H${at[0]+p.side*64}" stroke-width="7"/>`;
-        nodes+=`<div class="mn sem ${k}" style="left:${at[0]}px;top:${at[1]}px">${s}학기</div><div class="mbox ${k}" style="left:${x}px;top:${y}px;width:${w}px">${items.map(t=>`<button class="chip ${open.has(t.id)?'open':''}" data-id="${t.id}" aria-label="${open.has(t.id)?t.name:'아직 안 연 주제: '+t.hint}"><span>${t.icon}</span><b>${open.has(t.id)?t.name:'?'}</b></button>`).join('')}</div>`;
+        nodes+=`<div class="mn sem ${k}" style="left:${at[0]}px;top:${at[1]}px">${s}학기</div><div class="mbox ${k}" style="left:${x}px;top:${y}px;width:${w}px">${items.map(t=>`<button class="chip ${open.has(t.id)?'open':''} ${t.name.length>10?'long':''}" data-id="${t.id}" aria-label="${open.has(t.id)?t.name:'아직 안 연 주제: '+t.hint}"><span>${t.icon}</span><b>${open.has(t.id)?t.name:'?'}</b></button>`).join('')}</div>`;
       }
     }
     return `<div class="mstage"><svg viewBox="0 0 ${W} ${H}" fill="none" stroke-linecap="round" aria-hidden="true">${lines}</svg>${nodes}</div>`;

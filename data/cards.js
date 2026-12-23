@@ -43,12 +43,16 @@
       pic:clues(clue('🦋','ㄴ + ㅏ → <em>나</em>','나비'),clue('🐮','ㅅ + ㅗ → <em>소</em>','소'),clue('👃','ㅋ + ㅗ → <em>코</em>','코'),clue('🎩','ㅁ + ㅗ → <em>모</em>','모자'))},
     {grade:'1',subj:'kor',sem:'1학기',word:'받침',note:'글자 아래쪽에 쓰는 자음자를 받침이라고 해요.',
       pic:clues(clue('🐻','고 + ㅁ → <em>곰</em>'),clue('🌙','다 + ㄹ → <em>달</em>'),clue('🚪','무 + ㄴ → <em>문</em>'),clue('🍚','바 + ㅂ → <em>밥</em>'))},
+    {grade:'1',subj:'kor',sem:'1학기',word:'쌍자음',note:'ㄲ, ㄸ, ㅃ, ㅆ, ㅉ처럼 같은 자음자 두 개를 나란히 쓴 것을 쌍자음이라고 해요.',
+      pic:clues(clue('🐇','<em>ㄲ</em>','토끼'),clue('🍓','<em>ㄸ</em>','딸기'),clue('🍞','<em>ㅃ</em>','빵'),clue('🍲','<em>ㅉ</em>','찌개'))},
     {grade:'1',subj:'kor',sem:'1학기',word:'인사말',note:'만났을 때, 밥을 먹을 때, 집을 나설 때 알맞은 인사말이 있어요.',
       pic:'<div class="bubbles"><div class="bub">안녕하세요?</div><div class="bub">잘 먹겠습니다.</div><div class="bub">다녀오겠습니다.</div></div>'},
     {grade:'1',subj:'kor',sem:'2학기',word:'그림일기',note:'날짜와 날씨를 쓰고, 기억에 남는 일을 그림과 글로 나타내요.',
       pic:clues(clue('📅','날짜'),clue('🌤️','날씨'),clue('🖍️','그림'),clue('✏️','겪은 일과 느낌'))},
-    {grade:'1',subj:'kor',sem:'2학기',word:'문장 부호',note:'묻는 문장에는 물음표(?), 느낌을 나타내는 문장에는 느낌표(!), 설명하는 문장에는 마침표(.)를 써요.',
+    {grade:'1',subj:'kor',sem:'1학기',word:'문장 부호',note:'묻는 문장에는 물음표(?), 느낌을 나타내는 문장에는 느낌표(!), 설명하는 문장에는 마침표(.)를 써요.',
       pic:'<div class="bubbles"><div class="bub">어디 가니<em>?</em></div><div class="bub">꽃이 참 예쁘구나<em>!</em></div><div class="bub">나는 학교에 갑니다<em>.</em></div></div>'},
+    {grade:'1',subj:'kor',sem:'2학기',word:'띄어쓰기',note:'띄어 쓰면 뜻을 쉽게 알 수 있어요. ‘가’, ‘에’, ‘을’은 앞말에 붙여 써요.',
+      pic:'<div class="bubbles"><div class="bub">나비가꽃에앉아요.</div><div class="bub">나비가 <em>∨</em> 꽃에 <em>∨</em> 앉아요.</div></div>'},
     {grade:'1',subj:'kor',sem:'2학기',word:'흉내 내는 말',note:'‘개굴개굴’은 소리를, ‘반짝반짝’과 ‘아장아장’은 모양을 흉내 낸 말이에요.',
       pic:clues(clue('🐸','개굴개굴'),clue('⭐','반짝반짝'),clue('👶','아장아장'),clue('🍲','보글보글'))},
     {grade:'1',subj:'math',sem:'1학기',word:'9까지의 수',note:'하나, 둘, 셋, 넷! 네 번째 칸에는 꽃이 4송이 있어야 해요.',
@@ -66,10 +70,10 @@
       pic:clues(clue('📚','도서관'),clue('🍱','급식실'),clue('🩹','보건실'),clue('⚽','운동장'))},
     {grade:'1',subj:'int',sem:'1학기',word:'우리나라',note:'우리나라의 국기는 태극기, 우리나라를 나타내는 꽃은 무궁화예요.',pic:G2.pic.flag},
     {grade:'1',subj:'int',sem:'1학기',word:'탐험',note:'가고 싶은 곳을 정하고, 필요한 물건을 챙겨 안전하게 탐험해요.',
-      pic:clues(clue('🐠','바닷속'),clue('🚀','우주'),clue('🔦','동굴'),clue('🧭','나침반'))},
-    {grade:'1',subj:'int',sem:'2학기',word:'약속',note:'안전을 지키는 약속과 지구를 지키는 약속을 알아봤어요.',
-      pic:clues(clue('🚦','초록불에 건너요'),clue('🚗','안전띠를 매요'),clue('💡','안 쓰면 꺼요'),clue('♻️','나누어 버려요'))},
-    {grade:'1',subj:'int',sem:'2학기',word:'이야기',note:'「토끼와 거북」, 「아기 돼지 삼 형제」, 「금도끼 은도끼」예요.',
-      pic:clues(clue('🐇 🐢','누가 이겼을까?'),clue('🐷 🐺','튼튼한 집은?'),clue('🪓 ✨','누구 도끼일까?'))}
+      pic:clues(clue('🐠','바닷속'),clue('🚀','우주'),clue('🔦','동굴'),clue('🎒','준비물'))},
+    {grade:'1',subj:'int',sem:'2학기',word:'약속',note:'지구를 아끼고 서로를 존중하려고 함께 지키기로 한 일이에요.',
+      pic:clues(clue('🚰','물을 아껴요'),clue('♻️','다시 써요'),clue('🙋','돌아가며 말해요'),clue('✋','싫다고 하면 멈춰요'))},
+    {grade:'1',subj:'int',sem:'2학기',word:'공연',note:'겪은 일이나 소원으로 이야기를 만들고, 역할을 나누어 공연해요.',
+      pic:clues(clue('📝','이야기 만들기'),clue('🤝','역할 나누기'),clue('🎭','무대에 서기'),clue('👏','손뼉 치기'))}
   ];
 })();
