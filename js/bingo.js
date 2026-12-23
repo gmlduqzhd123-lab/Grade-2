@@ -73,12 +73,13 @@ function paintSetup(){
   $('#t-count').innerHTML=[2,3,4].map(k=>`<button data-count="${k}" class="${o.count===k?'on':''}" aria-pressed="${o.count===k}">${k}팀</button>`).join('');
   $('#t-rows').innerHTML=setup.teams.slice(0,o.count).map((t,k)=>`<div class="team-row" style="--c:${TEAMS[k].color}"><button class="emo" data-emo="${k}" aria-label="${k+1}번째 팀 캐릭터 바꾸기">${t.emoji}</button><input data-name="${k}" maxlength="8" value="${esc(t.name)}" placeholder="${TEAMS[k].name}" aria-label="${k+1}번째 팀 이름"></div>`).join('');
   const seg=(key,list)=>`<div class="seg wide">${list.map(([v,l])=>`<button data-pick="${key}" data-v="${v}" class="${o[key]===v?'on':''}" aria-pressed="${o[key]===v}">${l}</button>`).join('')}</div>`;
-  $('#q-pick').innerHTML=`<h3>학기</h3>${seg('sem',[['0','전체'],['1','1학기'],['2','2학기']])}<h3>과목</h3>${seg('subj',[['all','전체'],['kor','국어'],['math','수학'],['int','통합']])}
+  $('#q-pick').innerHTML=`${G2.canGrade('all')?`<h3>학년</h3><div id="b-grade">${G2.gradeSeg()}</div>`:''}<h3>학기</h3>${seg('sem',[['0','전체'],['1','1학기'],['2','2학기']])}<h3>과목</h3>${seg('subj',[['all','전체'],['kor','국어'],['math','수학'],['int','통합']])}
     <p class="info"><b>${n}문제</b> 중 25문제가 빙고판에 올라가요.<br>틀린 칸에는 남은 문제가 새로 들어가요.</p>`;
+  if($('#b-grade'))G2.pressed('#b-grade',{grade:G2.grade});
   $('#o-rows').innerHTML=OPTS.map(([k,name,sub,list])=>`<label class="opt"><span>${name}<small>${sub}</small></span>${list?`<select data-opt="${k}">${list.map(([v,l])=>`<option value="${v}" ${o[k]===v?'selected':''}>${l}</option>`).join('')}</select>`:`<input type="checkbox" data-opt="${k}" ${o[k]?'checked':''} ${['comeback','penalties','strong'].includes(k)&&!o.rewards?'disabled':''}>`}</label>`).join('');
 }
 G2.screens.bingo={
-  cls:'bingo-setup',
+  cls:'bingo-setup',graded:true,
   render(el){
     const saved=loadGame(),going=saved&&!saved.over;
     el.innerHTML=G2.bar('빙고 땅따먹기','','<button class="btn small" id="b-how">게임 방법</button>')+`
@@ -97,10 +98,11 @@ G2.screens.bingo={
       newGame();
     };
     el.onclick=e=>{
-      const b=e.target.closest('[data-count],[data-emo],[data-pick]');if(!b)return;
+      const b=e.target.closest('[data-count],[data-emo],[data-pick],[data-k=grade]');if(!b)return;
       sfx('click');const d=b.dataset;
       if(d.count)setup.opt.count=+d.count;
       else if(d.pick)setup.opt[d.pick]=d.v;
+      else if(d.k)G2.setGrade(d.v);
       else{
         const k=+d.emo,used=setup.teams.map(t=>t.emoji);let i=EMOJIS.indexOf(used[k]);
         do i=(i+1)%EMOJIS.length;while(used.includes(EMOJIS[i]));
@@ -126,7 +128,7 @@ const tag=t=>`${S.teams[t].emoji} ${esc(S.teams[t].name)}`;
 const log=m=>{S.log.push(`${S.round}라운드 · ${m}`);if(S.log.length>300)S.log.shift()};
 
 function newGame(){
-  const opt={...setup.opt},qs=G2.spread(G2.inScope(opt.sem,opt.subj),25);
+  const opt={...setup.opt,grade:G2.grade||'all'},qs=G2.spread(G2.inScope(opt.sem,opt.subj,opt.grade),25);
   const t=ALL.map(i=>({q:qs[i]?qs[i].id:null,owner:-1,open:false,gold:false,fails:0}));
   G2.shuffle([...ALL]).slice(0,GOLD).forEach(i=>t[i].gold=true);
   S={v:2,opt,tiles:t,turn:0,round:1,lines:Array(12).fill(-1),pending:null,phase:null,cards:null,last:-1,ask:null,clock:0,final:false,over:false,log:[],stats:{},used:qs.map(q=>q.id),
@@ -135,7 +137,7 @@ function newGame(){
 }
 /* 아직 안 나온 문제를 먼저, 다 나왔으면 빙고판에 없는 문제를 골라요 */
 function freshQuestion(){
-  const all=G2.inScope(S.opt.sem,S.opt.subj),on=new Set(S.tiles.filter(t=>!t.open).map(t=>t.q));
+  const all=G2.inScope(S.opt.sem,S.opt.subj,S.opt.grade||'2'),on=new Set(S.tiles.filter(t=>!t.open).map(t=>t.q));
   let pool=all.filter(q=>!S.used.includes(q.id));
   if(!pool.length)pool=all.filter(q=>!on.has(q.id));
   if(!pool.length)pool=all;

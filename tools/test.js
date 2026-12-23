@@ -6,14 +6,14 @@ const ROOT=path.join(__dirname,'..'),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TYPE={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const APPS=['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Google/Chrome/Application/chrome.exe','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'];
 
-/* mode.v : 'ok' · 'slow'(답을 하지 않음) · 'late'(4초 뒤에 답함), mode.add : speak.js 끝에 덧붙일 글(새 버전 흉내), mode.age : 브라우저가 파일을 보관하는 초(GitHub Pages는 600) */
+/* mode.v : 'ok' · 'slow'(답을 하지 않음) · 'late'(4초 뒤에 답함), mode.add : speak.js 끝에 덧붙일 글(새 버전 흉내), mode.age : 브라우저가 파일을 보관하는 초(GitHub Pages는 600), mode.grade1 : data/grade1.js 대신 줄 글 */
 function serve(mode={v:'ok'}){
   return new Promise(done=>{
     const s=http.createServer(async(q,a)=>{
       if(mode.v==='slow')return;if(mode.v==='late')await wait(4000);
       const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(ROOT,u.replace(/^\/Grade-2\//,'').replace(/^$/,'index.html'));
       if(!u.startsWith('/Grade-2/')||!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){a.writeHead(404);return a.end()}
-      a.writeHead(200,{'content-type':(TYPE[path.extname(f)]||'application/octet-stream')+';charset=utf-8','cache-control':'max-age='+(mode.age??600)});a.end(Buffer.concat([fs.readFileSync(f),Buffer.from(mode.add&&f.endsWith('speak.js')?mode.add:'')]));
+      a.writeHead(200,{'content-type':(TYPE[path.extname(f)]||'application/octet-stream')+';charset=utf-8','cache-control':'max-age='+(mode.age??600)});a.end(mode.grade1&&f.endsWith('grade1.js')?mode.grade1:Buffer.concat([fs.readFileSync(f),Buffer.from(mode.add&&f.endsWith('speak.js')?mode.add:'')]));
     });
     s.listen(0,'127.0.0.1',()=>done({url:`http://localhost:${s.address().port}/Grade-2/`,stop:()=>{s.closeAllConnections();return new Promise(r=>s.close(r))}}));
   });
@@ -64,7 +64,52 @@ const HELP=`
   const G=()=>get('bingo_game'),tile=async i=>{await till(()=>$('#announce').hidden&&!$('#modal:not([hidden])')&&$$('.tile').length);$$('.tile')[i].click();await till('.q-opt')},say=async ok=>{opt(ok).click();$('#q-ok').click();await zz(10)};
   const skip=setInterval(()=>{const a=$('#announce');if(a&&!a.hidden)a.click()},30);`;
 
+/* 가짜 1학년: 주제 36개에 문제 4개씩. 2학년과 이름이 같은 주제와 글이 같은 문제도 있어요 */
+const FAKE1=(()=>{
+  const max={kor:8,math:6,int:4},ko={kor:'국어',math:'수학',int:'통합'},topics={1:{},2:{}};let text='';
+  for(const sem of [1,2])for(const s in max)topics[sem][s]=[...Array(max[s]).keys()].map(i=>{
+    const name=s==='math'&&i===0?'덧셈과 뺄셈':`가짜 ${ko[s]} 주제 ${i+1}`;
+    text+=`\n## ${sem}학기 ${ko[s]} ${name}\n`+[1,2,3,4].map(n=>`1학년 ${sem}학기 ${name} ${n}번은? | 맞음 | 틀림 | 아님 => 가짜 해설이에요.`).join('\n');
+    return ['🧪','가짜 힌트',name,'가짜 배움'];
+  });
+  text+='\n28 + 19는 얼마일까요? | 47 | 37 => 글이 같은 문제예요.';
+  return 'G2.GRADE1='+JSON.stringify({topics,questions:text});
+})();
+
 const TESTS={
+  async '학년 고르기'(P,is,{context,browser:b}){
+    await P.open();
+    if(await P.run("return !G2.canGrade('1')"))is('1학년 문제가 없으면 2학년으로 열리고 1학년은 고를 수 없다',await P.run("return !$('#modal:not([hidden])')&&$('[data-v=\"1\"]').disabled&&$('[data-v=all]').disabled&&$('[data-v=\"2\"]').classList.contains('on')&&$('#n-topics').textContent==='36'&&$('h1').getAttribute('aria-label')==='1~2학년 복습'&&document.title==='1~2학년 복습'"));
+    const s=await serve({v:'ok',grade1:FAKE1}),fresh=async(size)=>b.page(await context(),s.url,size),pick="(await till('#modal [data-grade=\"1\"]')).click();await zz(30);";
+    const A=await fresh();await A.open();
+    is('처음 온 기기에는 학년부터 물어보고 기억한다',await A.run(pick+"return $('#modal').hidden&&get('grade')==='1'&&$('#grade .on').dataset.v==='1'")&&(await A.reload(),await A.run("return !$('#modal:not([hidden])')&&G2.grade==='1'")));
+    is('1학년을 고르면 1학년 문제만 나온다',await A.run("await go('me','#me-today');$('#me-today').click();await till('.q-opt');const all=get('run').ids.every(id=>G2.question(id).grade==='1');await go('me','.unit');return all&&$$('.unit').length===8&&$('.me-foot').textContent.includes('1학년 145문제')"));
+    is('글이 같은 문제도 학년마다 기록이 따로다',await A.run("const same=G2.questions.filter(q=>q.q==='28 + 19는 얼마일까요?');return same.length===2&&same[0].id!==same[1].id&&new Set(G2.questions.map(q=>q.id)).size===G2.questions.length"));
+    is('1학년 그림이 없으면 안내가 나온다',await A.run("if(G2.cards.some(c=>c.grade==='1'))return true;await go('cards','.oops');return !$('#b-ans')"));
+    is('배움 지도도 학년마다 따로 센다',await A.run("await go('map','#m-open');$('[data-v=mind]').click();$('#m-open').click();const one=$('#map-count').textContent==='36 / 36'&&$('.mn.root').textContent.startsWith('1학년')&&$$('.chip').length===36;$('[data-v=card]').click();await go('','#grade');$('#grade [data-v=\"2\"]').click();await go('map','#m-open');return one&&$('#map-count').textContent==='0 / 36'"));
+    is('1·2학년을 고르면 한 학년씩 골라 본다',await A.run("await go('','#grade');$('#grade [data-v=all]').click();const n=$('#n-topics').textContent;await go('me','#me-filter');$('[data-k=view][data-v=\"2\"]').click();const two=$('.unit b').textContent==='말차례';$('[data-k=view][data-v=\"1\"]').click();return n==='72'&&two&&$('.unit b').textContent.startsWith('가짜')"));
+    is('문제에 학년이 함께 나온다',await A.run("await go('topic/g1-1-math-0','.q-opt');const a=$('.tag').textContent;await go('','#grade');G2.drop('run');await go('topic/1-math-2','.q-opt');return a==='1학년 1학기 수학'&&$('.tag').textContent==='2학년 1학기 수학'"));
+    is('빙고는 고른 학년으로 시작하고, 학년을 바꿔도 하던 게임은 그대로다',await A.run("await go('bingo','#b-grade');$('#b-grade [data-v=\"1\"]').click();$('#b-start').click();await till('.tile');const one=()=>G().tiles.every(t=>G2.question(t.q).grade==='1');const a=one();await go('','#grade');$('#grade [data-v=\"2\"]').click();await go('bingo','#b-resume');$('#b-resume').click();await tile(0);await say(false);for(let i=0;i<3&&$('#q-pass');i++)$('#q-pass').click();(await till('#q-next')).click();await till(()=>!G().phase);return a&&one()&&G().opt.grade==='1'"));
+    const T=await fresh([390,844]);await T.open('#/me/1');
+    is('학생 접속 QR로 오면 그 학년으로 바로 열린다',await T.run("await till('#me-today');return G2.grade==='1'&&location.hash==='#/me'&&!$('#modal:not([hidden])')"));
+    is('첫 화면 QR에 학년이 담긴다',await T.run("await go('','#show-qr');$('#show-qr').click();return $('#modal .url').textContent.endsWith('#/me/1')"));
+    const Q=await fresh();await Q.open('#/topic/g1-2-int-3');
+    is('주제 QR로 처음 오면 묻지 않고 그 학년이 된다',await Q.run("await till('.q-opt');return G2.grade==='1'&&!$('#modal:not([hidden])')"));
+    /* 1학년이 생기기 전부터 쓰던 기기: 지금 올라가 있는 버전이 남긴 기록 모양 */
+    const O=await fresh();await O.open('#/quiz');
+    await O.run("localStorage.clear();const id=G2.questions.filter(q=>q.grade==='2').slice(0,3).map(q=>q.id);put('me',{[id[0]]:{ok:1,no:0,last:1},[id[1]]:{ok:0,no:2,last:0}});put('days',['2026-12-01']);put('map',['1-kor-0','2-int-3']);put('run',{title:'오늘의 10문제',kind:'today',i:1,ids:id,missed:[]})");
+    await O.open('#/me');
+    is('쓰던 기기는 묻지 않고 2학년 기록을 이어 간다',await O.run("return G2.grade==='2'&&!$('#modal:not([hidden])')&&!!$('#me-go')&&!$('#me-wrong').disabled&&$('.me-foot b').textContent==='1문제'&&$('.stamps b').textContent==='1개'&&(await go('map','#m-open'),$('#map-count').textContent==='2 / 36')"));
+    /* 두 학년이 다 있을 때의 화면 */
+    const over=[];
+    for(const [w,h] of [[320,640],[390,844],[768,1024],[1024,768],[1366,768]]){
+      await A.size(w,h);
+      for(const [r,sel] of [['','.ways'],['cards','.dots'],['map','#m-open'],['me','#me-today'],['bingo','#b-start']]){await A.run("G2.setGrade('all');await go('"+r+"','"+sel+"')");if(await A.run("return document.documentElement.scrollWidth-document.documentElement.clientWidth")>0)over.push(w+' '+(r||'첫 화면'))}
+    }
+    is('두 학년이 있어도 옆으로 넘치지 않는다 '+over,!over.length);
+    for(const x of [A,T,Q,O])if(x.log.length)is('콘솔 오류: '+[...new Set(x.log)].join(' / '),false);
+    await s.stop();
+  },
   async '혼자 풀기와 이어 풀기'(P,is){
     await P.open('#/me');
     is('처음 온 학생에게 3단계 안내',await P.run("return $$('.first li').length===3&&!$('#me-next')"));

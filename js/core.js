@@ -1,6 +1,6 @@
 /* 공통 기능: 화면 이동, 저장, 소리, 알림 창 */
 "use strict";
-const G2={screens:Object.create(null)};
+const G2={screens:Object.create(null),NAME:'1~2학년 복습'};
 
 G2.$=(s,root=document)=>root.querySelector(s);
 G2.$$=(s,root=document)=>[...root.querySelectorAll(s)];
@@ -52,9 +52,10 @@ G2.route=()=>{
     G2.$('#retry').onclick=()=>location.reload();
   }
   const h=G2.$('h1',app);
-  document.title=h&&name?h.textContent+' - 2학년 복습':'2학년 복습';
+  document.title=h&&name?h.textContent+' - '+G2.NAME:G2.NAME;
   if(from!==null&&!app.inert&&!app.contains(document.activeElement))G2.focus(h); // 화면 읽기 프로그램이 새 화면의 제목부터 읽어요
   scrollTo(0,from==='quiz'?spots[name]||0:0); // 문제를 풀고 돌아오면 고르던 자리로
+  if(!G2.grade&&screen.graded)G2.askGrade();
 };
 G2.focus=el=>{if(!el)return;if(!el.matches('button,input,select,summary'))el.tabIndex=-1;el.focus({preventScroll:true})};
 /* 다시 그려도 키보드로 고르던 단추를 잃지 않게 해요 */

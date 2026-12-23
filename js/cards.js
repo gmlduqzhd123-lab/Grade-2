@@ -2,17 +2,17 @@
 "use strict";
 (()=>{
   const $=G2.$,seen=new Set();
-  let list=[],cur=0,subj='all',hint=false,answer=false;
-  const pickSubj=s=>{subj=s;list=G2.cards.filter(c=>s==='all'||c.subj===s);cur=0;hint=answer=false};
+  let list=[],cur=0,subj='all',grade,hint=false,answer=false;
+  const pickSubj=s=>{subj=s;grade=G2.grade;list=G2.myCards().filter(c=>s==='all'||c.subj===s);cur=0;hint=answer=false};
   const boxes=w=>[...w.split(' · ')[0]].map(c=>c===' '?'<i class="gap"></i>':'<i></i>').join('');
   const draw=newPic=>G2.keepFocus(()=>paint(newPic));
   function paint(newPic){
-    const c=list[cur],s=G2.SUBJ[c.subj];
+    const c=list[cur];
     if(newPic)$('#pic').innerHTML=c.pic;
     $('#picnum').textContent=`${cur+1} / ${list.length}`;
     $('#reveal').innerHTML=answer
-      ?`<div class="answer ${c.subj}"><span class="tag ${c.subj}">${s.name} ${c.sem}</span><b>${c.word}</b><p>${G2.keep(c.note)}</p></div>`
-      :hint?`<div class="hint"><span class="tag ${c.subj}">${s.name} ${c.sem}</span><div class="cells big">${boxes(c.word)}</div></div>`:'';
+      ?`<div class="answer ${c.subj}"><span class="tag ${c.subj}">${G2.tagName(c.grade||'2',c.subj,c.sem)}</span><b>${c.word}</b><p>${G2.keep(c.note)}</p></div>`
+      :hint?`<div class="hint"><span class="tag ${c.subj}">${G2.tagName(c.grade||'2',c.subj,c.sem)}</span><div class="cells big">${boxes(c.word)}</div></div>`:'';
     $('#b-hint').textContent=hint?'힌트 닫기':'💡 힌트';$('#b-hint').disabled=answer;
     $('#b-ans').textContent=answer?'정답 가리기':'정답 보기';
     $('#b-prev').disabled=cur===0;$('#b-next').textContent=cur===list.length-1?'처음으로 ↻':'다음 ▶';
@@ -23,10 +23,11 @@
   const prev=()=>{if(cur>0)move(cur-1)},next=()=>move(cur+1);
   const toggle=()=>{answer=!answer;if(answer){seen.add(list[cur]);G2.sfx('good')}draw()};
   G2.screens.cards={
-    cls:'full cards-screen',
+    cls:'full cards-screen',graded:true,
     render(el){
-      if(!list.length)pickSubj('all');
-      el.innerHTML=G2.bar('그림 퀴즈','',`${G2.fullBtn()}<div id="card-subj">${G2.subjSeg(true)}</div>`)+`
+      if(!list.length||grade!==G2.grade)pickSubj('all');
+      if(!list.length){el.innerHTML=G2.bar(G2.withGrade('그림 퀴즈'))+'<section class="oops"><h2>이 학년의 그림은 아직 준비하고 있어요</h2><p>배움 지도와 빙고는 지금 할 수 있어요.</p></section>';return}
+      el.innerHTML=G2.bar(G2.withGrade('그림 퀴즈'),'',`${G2.fullBtn()}<div id="card-subj">${G2.subjSeg(true)}</div>`)+`
         <div class="stage">
           <div class="picbox"><span class="picnum" id="picnum"></span><div class="pic" id="pic"></div></div>
           <div class="side">
@@ -37,6 +38,7 @@
           </div>
         </div>
         <div class="dots" id="dots"></div>`;
+      G2.$$('#card-subj [data-v]').forEach(b=>b.disabled=b.dataset.v!=='all'&&!G2.myCards().some(c=>c.subj===b.dataset.v));
       $('#card-subj').onclick=e=>{const b=e.target.closest('[data-v]');if(b){pickSubj(b.dataset.v);draw(true)}};
       $('#dots').onclick=e=>{const b=e.target.closest('.dot');if(b)move(+b.dataset.i)};
       $('#b-hint').onclick=()=>{hint=!hint;draw()};
@@ -50,6 +52,7 @@
     },
     /* 키보드와 발표용 리모컨 */
     key(e){
+      if(!list.length)return;
       if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next()}
       else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
       else if(e.key===' '&&!(document.activeElement&&document.activeElement.matches('button'))){e.preventDefault();toggle()}

@@ -10,7 +10,7 @@
   const loadRec=()=>cleanRec(G2.load('me',{}));
   let rec=loadRec(); // {문제 번호:{last:1 맞음 / 0 틀림, ok:맞은 횟수, no:틀린 횟수}}
   let sem='1',subj='kor',run=null;
-  const wrongList=()=>G2.questions.filter(q=>rec[q.id]&&rec[q.id].last===0);
+  const wrongList=()=>G2.myQuestions().filter(q=>rec[q.id]&&rec[q.id].last===0);
   /* 풀던 문제: i는 다음에 풀 순서예요. 창을 닫아도 이어서 풀 수 있어요 */
   const keep=i=>{if(run.kind!=='class')G2.save('run',{title:run.title,kind:run.kind,i,ids:run.qs.map(q=>q.id),missed:run.missed.map(q=>q.id)})};
   const saved=()=>{
@@ -34,16 +34,16 @@
   };
 
   function today(){
-    const wrong=G2.shuffle(wrongList()).slice(0,3),fresh=G2.spread(G2.questions.filter(q=>!rec[q.id]),10-wrong.length);
-    const rest=G2.spread(G2.questions.filter(q=>rec[q.id]&&!wrong.includes(q)),10-wrong.length-fresh.length);
+    const wrong=G2.shuffle(wrongList()).slice(0,3),fresh=G2.spread(G2.myQuestions().filter(q=>!rec[q.id]),10-wrong.length);
+    const rest=G2.spread(G2.myQuestions().filter(q=>rec[q.id]&&!wrong.includes(q)),10-wrong.length-fresh.length);
     return G2.shuffle([...wrong,...fresh,...rest]);
   }
   function drawTopics(){
-    $('#me-topics').innerHTML=G2.topics.filter(t=>t.sem===sem&&t.subj===subj).map(t=>{
+    $('#me-topics').innerHTML=G2.topics.filter(t=>t.grade===G2.viewGrade()&&t.sem===sem&&t.subj===subj).map(t=>{
       const qs=G2.questions.filter(q=>q.topic===t.id),done=qs.filter(q=>rec[q.id]&&rec[q.id].last===1).length;
       return `<button class="unit ${t.subj} ${done===qs.length?'done':''}" data-topic="${t.id}"><span class="e" aria-hidden="true">${t.icon}</span><b>${t.name}</b><span class="meter" aria-hidden="true"><i style="width:${done/qs.length*100}%"></i></span><span class="n">${done===qs.length?'다 맞혔어요!':`${qs.length}문제 중 ${done}개 맞힘`}</span></button>`;
     }).join('');
-    G2.pressed('#me-filter',{sem,subj});
+    G2.pressed('#me-filter',{sem,subj,view:G2.viewGrade()});
   }
 
   /* 기록 지우기와 옮기기 */
@@ -56,12 +56,12 @@
   });
   function saveFile(){
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'grade2-review',v:1,me:rec,days:days()})],{type:'application/json'}));
-    a.download=`2학년복습-기록-${day(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    a.download=`1-2학년복습-기록-${day(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
   /* 같은 문제는 더 많이 푼 기록을 남겨서, 같은 파일을 두 번 불러와도 늘어나지 않아요 */
   async function loadFile(file){
     let d=null;try{if(file.size<1e6)d=JSON.parse(await file.text())}catch(e){}
-    if(!G2.isObj(d)||d.app!=='grade2-review'||!G2.isObj(d.me)||!Array.isArray(d.days)){G2.toast('2학년 복습 기록 파일이 아니에요. 지금 기록은 그대로예요');return}
+    if(!G2.isObj(d)||d.app!=='grade2-review'||!G2.isObj(d.me)||!Array.isArray(d.days)){G2.toast(G2.NAME+' 기록 파일이 아니에요. 지금 기록은 그대로예요');return}
     if(d.v!==1){G2.toast('더 새로운 앱에서 만든 파일이에요. 앱을 새로고침한 뒤 다시 해 주세요');return}
     const got=cleanRec(d.me),stamps=cleanDays(d.days),n=r=>r.ok+r.no,now=loadRec();
     if(!(await G2.ask(`푼 문제 ${Object.keys(got).length}개와 도장 ${stamps.length}개를 지금 기록에 더할까요?`,'불러오기','그만두기')))return;
@@ -78,24 +78,26 @@
     $('#me-reset',box).onclick=async()=>{if(await G2.ask('이 기기에 저장된 기록과 도장을 모두 지울까요? 지운 기록은 되돌릴 수 없어요.','지우기','그대로 두기'))wipe()};
   }
   G2.screens.me={
-    cls:'me',
+    cls:'me',graded:true,
     render(el){
+      /* 학생 접속 QR(#/me/1)로 오면 그 학년으로 */
+      if(G2.canGrade(G2.arg)){G2.setGrade(G2.arg);location.replace('#/me');return}
       rec=loadRec();const left=saved(),any=Object.keys(rec).length||left||days().length,stamped=days().includes(day(new Date()));
-      const wrong=wrongList().length,done=G2.questions.filter(q=>rec[q.id]&&rec[q.id].last===1).length;
-      el.innerHTML=G2.bar('혼자 복습하기','',any?'<button class="btn small" id="me-next">다음 친구에게</button>':'')+`${any?'':'<ol class="first"><li>노란 단추를 눌러요</li><li>알맞은 답을 골라요</li><li>다 풀면 도장을 받아요</li></ol>'}${left?`
+      const wrong=wrongList().length,mine=G2.myQuestions(),done=mine.filter(q=>rec[q.id]&&rec[q.id].last===1).length;
+      el.innerHTML=G2.bar(G2.withGrade('혼자 복습하기'),'',any?'<button class="btn small" id="me-next">다음 친구에게</button>':'')+`${any?'':'<ol class="first"><li>노란 단추를 눌러요</li><li>알맞은 답을 골라요</li><li>다 풀면 도장을 받아요</li></ol>'}${left?`
         <div class="resume"><span>풀던 문제가 있어요. <b>${esc(left.title)}</b> ${left.i<left.qs.length?`${left.qs.length}문제 중 ${left.i+1}번째`:'다 풀었어요'}</span><button class="btn mark" id="me-go">${left.i<left.qs.length?'이어서 풀기':'결과 보기'}</button></div>`:''}
         <div class="me-top">
           <button class="big-act go" id="me-today"><span class="act-pic">✏️</span><span><b>오늘의 10문제</b><small>${stamped?'오늘 도장을 받았어요. 또 풀어도 돼요':'다 풀면 오늘 도장을 받아요'}</small></span></button>
           <button class="big-act" id="me-wrong" ${wrong?'':'disabled'}><span class="act-pic">🔁</span><span><b>틀린 문제 다시 풀기</b><small>${wrong?`${wrong}문제가 기다려요`:'지금은 틀린 문제가 없어요'}</small></span></button>
         </div>
         ${week()}
-        <div class="me-head"><h2>주제 골라 풀기</h2><div class="filter" id="me-filter">${G2.semSeg}${G2.subjSeg()}</div></div>
+        <div class="me-head"><h2>주제 골라 풀기</h2><div class="filter" id="me-filter">${G2.viewSeg()}${G2.semSeg}${G2.subjSeg()}</div></div>
         <div class="units" id="me-topics"></div>
-        <footer class="me-foot"><span>전체 ${G2.questions.length}문제 중 <b>${done}문제</b>를 맞혔어요</span><button class="btn small" id="me-manage">기록 관리</button></footer>`;
+        <footer class="me-foot"><span>${G2.gradeName()||'전체'} ${mine.length}문제 중 <b>${done}문제</b>를 맞혔어요</span><button class="btn small" id="me-manage">기록 관리</button></footer>`;
       $('#me-today').onclick=()=>start('오늘의 10문제',today(),'today');
       if(left)$('#me-go').onclick=()=>{run=left;G2.go('quiz')};
       $('#me-wrong').onclick=()=>start('틀린 문제 다시 풀기',G2.shuffle(wrongList()).slice(0,10));
-      $('#me-filter').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='sem')sem=b.dataset.v;else subj=b.dataset.v;drawTopics()};
+      $('#me-filter').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset;if(k==='view')G2.setView(v);else if(k==='sem')sem=v;else subj=v;drawTopics()};
       $('#me-topics').onclick=e=>{const b=e.target.closest('[data-topic]');if(b)start(...topicSet(b.dataset.topic))};
       $('#me-manage').onclick=manage;
       if(any)$('#me-next').onclick=async()=>{if(await G2.ask('다음 친구에게 넘길까요? 내가 푼 기록과 도장은 모두 지워져요.','지우고 넘기기','그대로 두기')){wipe();G2.toast('새 친구가 시작할 수 있어요')}};
@@ -167,6 +169,7 @@
   /* QR로 온 문제. 풀던 문제가 있으면 어느 것을 풀지 먼저 물어봐요 */
   const lost=msg=>{G2.toast(msg);location.replace('#/me')};
   async function fromQr(title,qs){
+    if(!G2.grade)G2.setGrade(qs.every(q=>q.grade===qs[0].grade)?qs[0].grade:'all');
     const left=saved(),here=G2.current;$('#app').innerHTML=G2.bar(esc(title),'me');
     if(left&&left.i>0&&left.i<left.qs.length){
       const fresh=await G2.ask(`풀던 ‘${left.title}’ 문제가 있어요. 새 문제를 풀까요?`,'새 문제 풀기','풀던 문제 풀기');

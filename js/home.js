@@ -12,6 +12,7 @@ G2.showQr=(hash,title,text='')=>{
 G2.sendTopic=id=>G2.showQr('topic/'+id,'태블릿으로 찍어요',`‘${G2.topic(id).name}’ 문제를 풀어요`);
 function guide(){
   const box=G2.openModal(G2.keep(`<h2>사용 방법</h2><ol class="how">
+    <li><b>학년</b> 첫 화면에서 학년을 골라요. 고른 학년은 이 기기에 기억돼요.</li>
     <li><b>다 함께</b> 전자칠판에서 활동을 하나 골라요.</li>
     <li><b>나 혼자</b> ‘학생 접속 QR’을 태블릿으로 찍고 ‘오늘의 10문제’를 풀어요.</li>
     <li><b>다시 풀기</b> 빙고에서 틀린 문제나 배움 지도의 주제를 QR로 태블릿에 보내요.</li></ol>
@@ -21,20 +22,20 @@ function guide(){
   G2.$('#m-close',box).onclick=G2.closeModal;
 }
 G2.screens['']={
-  cls:'home',
+  cls:'home',graded:true,
   render(el){
     el.innerHTML=`
       <div class="ys-top"><button type="button" class="btn small" id="guide">사용 방법</button><button type="button" class="btn small" data-ys-install>📲 <span class="ys-wide">앱 </span>설치</button><button type="button" class="btn small" data-qr aria-label="QR 코드로 접속">📱 QR</button></div>
       <div class="hello">
         <div class="owl">${G2.pic.owl}</div>
-        <div><h1 aria-label="2학년 복습">${G2.cells('2학년 복습')}</h1><p>일 년 동안 배운 국어, 수학, 통합을 다시 만나 봐요.</p></div>
+        <div><h1 aria-label="${G2.NAME}">${G2.cells(G2.NAME)}</h1><div class="grade" id="grade">${G2.gradeSeg()}<p>${G2.canGrade('1')?'배운 국어, 수학, 통합을 다시 만나 봐요.':'1학년은 준비하고 있어요.'}</p></div></div>
       </div>
       <div class="ways">
         <section class="way together">
           <div class="way-head"><h2>다 함께 <small>전자칠판</small></h2>${G2.fullBtn()}</div>
           <div class="acts">
             <button class="act" data-go="cards"><span class="act-pic">🖼️</span><b>그림 퀴즈</b><span>그림을 보고 배운 것을 떠올려요</span></button>
-            <button class="act" data-go="map"><span class="act-pic">🗺️</span><b>배움 지도</b><span>36가지 배움을 하나씩 열어요</span></button>
+            <button class="act" data-go="map"><span class="act-pic">🗺️</span><b>배움 지도</b><span><span id="n-topics"></span>가지 배움을 하나씩 열어요</span></button>
             <button class="act" data-go="bingo"><span class="act-pic">🚩</span><b>빙고 땅따먹기</b><span>모둠끼리 문제를 풀고 땅을 차지해요</span></button>
           </div>
         </section>
@@ -45,7 +46,10 @@ G2.screens['']={
         </section>
       </div>
       <p class="ys-foot"><span class="ys-with">김성환 선생님과 함께 제작했습니다.</span> © 2026 엽쌤. All rights reserved. <span class="ys-dot">·</span> <a href="https://gmlduqzhd123-lab.github.io/YScode/">엽쌤의 다른 앱 보기 →</a></p>`;
+    const draw=()=>{G2.pressed('#grade',{grade:G2.grade});G2.$('#n-topics').textContent=G2.myTopics().length};draw();
+    G2.$('#grade').onclick=e=>{const b=e.target.closest('[data-k]');if(b){G2.sfx('click');G2.setGrade(b.dataset.v);draw()}};
     G2.$('#guide').onclick=guide;
-    G2.$('#show-qr').onclick=()=>G2.showQr('me','태블릿으로 찍어요');
+    /* 학생 태블릿도 같은 학년으로 열려요 */
+    G2.$('#show-qr').onclick=()=>G2.showQr(G2.gradeName()?'me/'+G2.grade:'me','태블릿으로 찍어요');
   }
 };
